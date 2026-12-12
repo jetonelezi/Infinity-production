@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plotësoni kërkesën për rezervim të dasmës, synetisë ose fejesës me Infinity Production.">
+  <meta name="description" content="Plotësoni kërkesën për rezervim të dasmës, synetisë, fejesës, babinjës ose një eventi tjetër me Infinity Production.">
   <title>Rezervime — Infinity Production</title>
   <style>
     :root {
@@ -35,7 +35,7 @@
     .back-link:hover { color: var(--text); }
     h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; }
     .intro { margin: 0 0 26px; color: var(--muted); }
-    .event-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 24px 0; }
+    .event-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 24px 0; }
     .event-choice {
       min-height: 92px;
       border: 1px solid var(--border);
@@ -185,6 +185,8 @@
         <button class="event-choice" type="button" data-event-choice="dasme" aria-pressed="false">💍 Dasmë</button>
         <button class="event-choice" type="button" data-event-choice="syneti" aria-pressed="false">🎉 Syneti</button>
         <button class="event-choice" type="button" data-event-choice="fejesa" aria-pressed="false">💐 Fejesë</button>
+        <button class="event-choice" type="button" data-event-choice="babinja" aria-pressed="false">🍼 Babinja</button>
+        <button class="event-choice" type="button" data-event-choice="tjeter" aria-pressed="false">✨ Tjetër</button>
       </div>
 
       <form id="booking-form" class="form-card" hidden>
@@ -504,6 +506,110 @@
           </section>
         </div>
 
+        <div id="babinja-fields" data-event-panel="babinja" hidden>
+          <section class="form-section">
+            <h2 class="section-heading">🍼 Babinja</h2>
+            <div class="fields">
+              <div class="field">
+                <label for="baby-name">Emri i foshnjës <span class="required">*</span></label>
+                <input id="baby-name" name="Emri i foshnjës" required disabled>
+              </div>
+              <div class="field">
+                <label for="baby-phone">Numri i kontaktit <span class="required">*</span></label>
+                <input id="baby-phone" name="Numri i kontaktit" type="tel" autocomplete="tel" required disabled>
+              </div>
+              <div class="field">
+                <label for="baby-location">Lokacioni <span class="required">*</span></label>
+                <input id="baby-location" name="Lokacioni" required disabled>
+              </div>
+              <div class="field">
+                <label for="baby-date">Data <span class="required">*</span></label>
+                <input id="baby-date" name="Data" type="date" required disabled>
+              </div>
+              <div class="field">
+                <label for="baby-time">Ora <span class="required">*</span></label>
+                <input id="baby-time" name="Ora" type="time" required disabled>
+              </div>
+            </div>
+          </section>
+          <section class="form-section">
+            <h2 class="section-heading">📷 Pajisjet e eventit</h2>
+            <p class="hint">Zgjedhja e pajisjeve është opsionale.</p>
+            <div class="equipment-slot" data-equipment-slot="Babinja"></div>
+          </section>
+          <section class="form-section">
+            <h2 class="section-heading">🪑 Të ftuarit <span class="required">*</span></h2>
+            <fieldset>
+              <legend>Si dëshironi të organizohen të ftuarit?</legend>
+              <div class="choice-list">
+                <label class="choice"><input type="radio" name="Organizimi i të ftuarve - Babinja" data-summary-label="Organizimi i të ftuarve" value="Me çifte" required disabled> Me çifte</label>
+                <label class="choice"><input type="radio" name="Organizimi i të ftuarve - Babinja" data-summary-label="Organizimi i të ftuarve" value="Vetëm gra" required disabled> Vetëm gra</label>
+              </div>
+            </fieldset>
+          </section>
+          <section class="form-section">
+            <h2 class="section-heading">Informacion shtesë</h2>
+            <div class="field">
+              <label for="baby-notes">Shënime</label>
+              <textarea id="baby-notes" name="Informacion shtesë" placeholder="Shkruani këtu..." disabled></textarea>
+            </div>
+          </section>
+        </div>
+
+        <div id="other-event-fields" data-event-panel="tjeter" hidden>
+          <section class="form-section">
+            <h2 class="section-heading">✨ Event tjetër</h2>
+            <div class="fields">
+              <div class="field">
+                <label for="other-event-name">Lloji i eventit <span class="required">*</span></label>
+                <input id="other-event-name" name="Lloji i eventit tjetër" placeholder="Shkruani llojin e eventit" required disabled>
+              </div>
+              <div class="field">
+                <label for="other-contact-name">Emri i personit kontaktues <span class="required">*</span></label>
+                <input id="other-contact-name" name="Emri i personit kontaktues" required disabled>
+              </div>
+              <div class="field">
+                <label for="other-phone">Numri i kontaktit <span class="required">*</span></label>
+                <input id="other-phone" name="Numri i kontaktit" type="tel" autocomplete="tel" required disabled>
+              </div>
+              <div class="field">
+                <label for="other-location">Lokacioni <span class="required">*</span></label>
+                <input id="other-location" name="Lokacioni" required disabled>
+              </div>
+              <div class="field">
+                <label for="other-date">Data <span class="required">*</span></label>
+                <input id="other-date" name="Data" type="date" required disabled>
+              </div>
+              <div class="field">
+                <label for="other-time">Ora <span class="required">*</span></label>
+                <input id="other-time" name="Ora" type="time" required disabled>
+              </div>
+            </div>
+          </section>
+          <section class="form-section">
+            <h2 class="section-heading">📷 Pajisjet e eventit</h2>
+            <p class="hint">Zgjedhja e pajisjeve është opsionale.</p>
+            <div class="equipment-slot" data-equipment-slot="Tjetër"></div>
+          </section>
+          <section class="form-section">
+            <h2 class="section-heading">🪑 Të ftuarit <span class="required">*</span></h2>
+            <fieldset>
+              <legend>Si dëshironi të organizohen të ftuarit?</legend>
+              <div class="choice-list">
+                <label class="choice"><input type="radio" name="Organizimi i të ftuarve - Tjetër" data-summary-label="Organizimi i të ftuarve" value="Me çifte" required disabled> Me çifte</label>
+                <label class="choice"><input type="radio" name="Organizimi i të ftuarve - Tjetër" data-summary-label="Organizimi i të ftuarve" value="Vetëm gra" required disabled> Vetëm gra</label>
+              </div>
+            </fieldset>
+          </section>
+          <section class="form-section">
+            <h2 class="section-heading">Informacion shtesë</h2>
+            <div class="field">
+              <label for="other-event-notes">Shënime</label>
+              <textarea id="other-event-notes" name="Informacion shtesë" placeholder="Shkruani këtu..." disabled></textarea>
+            </div>
+          </section>
+        </div>
+
         <div class="submit-row">
           <button class="submit-button" type="submit">Dërgo kërkesën në WhatsApp →</button>
           <p class="whatsapp-note">WhatsApp do të hapet me kërkesën e formatuar. Kontrolloni mesazhin dhe shtypni Dërgo.</p>
@@ -590,7 +696,9 @@
       const eventNames = {
         dasme: 'Dasmë',
         syneti: 'Syneti',
-        fejesa: 'Fejesë'
+        fejesa: 'Fejesë',
+        babinja: 'Babinja',
+        tjeter: 'Tjetër'
       };
       eventType.value = eventNames[type];
       eventChoices.forEach((button) => {
@@ -623,7 +731,9 @@
         if ((control.type === 'checkbox' || control.type === 'radio') && !control.checked) return;
 
         const label = control.dataset.summaryLabel || control.name;
-        const value = control.tagName === 'SELECT'
+        const value = control.type === 'date'
+          ? formatDate(control.value)
+          : control.tagName === 'SELECT'
           ? control.options[control.selectedIndex].text
           : control.value.trim();
         if (value) details.push({ label, value });
@@ -640,6 +750,11 @@
         }
       });
       return details;
+    }
+
+    function formatDate(value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
     }
 
     function buildWhatsAppMessage(details) {
@@ -690,6 +805,35 @@
             'Ora e fejesës'
           ]),
           ...section('📷 PAJISJET', ['Pajisjet - Fejesa']),
+          ...section('🪑 TË FTUARIT', ['Organizimi i të ftuarve']),
+          ...section('📝 INFORMACION SHTESË', ['Informacion shtesë']),
+          'Faleminderit!'
+        ].join('\n');
+      }
+
+      if (eventType.value === 'Babinja') {
+        return [
+          ...greeting,
+          '🍼 KËRKESË PËR BABINJA',
+          '',
+          ...section('👶 TË DHËNAT E FOSHNJËS', ['Emri i foshnjës']),
+          ...section('☎️ KONTAKTI', ['Numri i kontaktit']),
+          ...section('📅 TË DHËNAT E EVENTIT', ['Lokacioni', 'Data', 'Ora']),
+          ...section('📷 PAJISJET', ['Pajisjet - Babinja']),
+          ...section('🪑 TË FTUARIT', ['Organizimi i të ftuarve']),
+          ...section('📝 INFORMACION SHTESË', ['Informacion shtesë']),
+          'Faleminderit!'
+        ].join('\n');
+      }
+
+      if (eventType.value === 'Tjetër') {
+        return [
+          ...greeting,
+          '✨ KËRKESË PËR EVENT TJETËR',
+          '',
+          ...section('☎️ KONTAKTI', ['Lloji i eventit tjetër', 'Emri i personit kontaktues', 'Numri i kontaktit']),
+          ...section('📅 TË DHËNAT E EVENTIT', ['Lokacioni', 'Data', 'Ora']),
+          ...section('📷 PAJISJET', ['Pajisjet - Tjetër']),
           ...section('🪑 TË FTUARIT', ['Organizimi i të ftuarve']),
           ...section('📝 INFORMACION SHTESË', ['Informacion shtesë']),
           'Faleminderit!'
