@@ -140,8 +140,13 @@
         .finance-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
         .finance-card { background: #1a1a1a; color: #fff; padding: 18px; border-radius: 10px; }
         .finance-card > span { display: block; color: #d4af37; font-size: 0.9rem; margin-bottom: 8px; }
-        .finance-card strong { display: block; font-size: 1.5rem; }
-        .finance-card small { display: block; margin-top: 7px; color: #ddd; font-size: 0.8rem; }
+        .finance-card > strong { display: block; font-size: 1.5rem; }
+        .finance-breakdown-values { display: grid; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.2); }
+        .finance-breakdown-values p { display: flex; justify-content: space-between; gap: 10px; margin: 0; color: #ddd; font-size: 0.85rem; }
+        .finance-breakdown-values strong { font-size: 0.9rem; white-space: nowrap; }
+        .staff-payment-controls { max-width: 260px; margin: 12px 0; }
+        .staff-report-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+        .staff-report-heading h3 { margin: 0; }
         .finance-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
         .finance-controls { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
         .finance-controls .form-group { flex: 1; min-width: 170px; margin: 0; }
@@ -149,6 +154,15 @@
         .month-total { background: #fafafa; border: 1px solid #eee; border-radius: 7px; padding: 10px; }
         .month-total span { display: block; color: #777; font-size: 0.8rem; }
         .month-total strong { color: #1a1a1a; }
+        .staff-payment-report { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 24px; }
+        .staff-payment-report details { border: 1px solid #e6e6e6; border-radius: 8px; background: #fff; }
+        .staff-payment-report summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 12px; padding: 14px; cursor: pointer; }
+        .staff-payment-report summary > strong { color: #218c54; }
+        .staff-payment-report summary small { color: #777; }
+        .staff-payment-history { padding: 0 14px 12px; }
+        .staff-payment-event { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; border-top: 1px solid #eee; }
+        .staff-payment-event p { margin: 0; color: #555; font-size: 0.9rem; }
+        .staff-payment-event strong { color: #218c54; white-space: nowrap; }
         .finance-list { display: flex; flex-direction: column; gap: 10px; }
         .finance-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 1px solid #eee; border-left: 4px solid #2e9d62; border-radius: 8px; padding: 14px; }
         .finance-item p { color: #666; font-size: 0.9rem; margin-top: 4px; }
@@ -271,9 +285,30 @@
             <div id="finance-section" class="card">
                 <h2>Menaxhimi i Financave</h2>
                 <div class="finance-summary">
-                    <div class="finance-card"><span>Buxheti total · të gjitha vitet</span><strong id="finance-total">0 €</strong><small>Pagesa stafit: <span id="finance-total-expenses">0 €</span> · Neto: <span id="finance-total-net">0 €</span></small></div>
-                    <div class="finance-card"><span>Buxheti vjetor · <b id="finance-year-label"></b></span><strong id="finance-year-total">0 €</strong><small>Pagesa stafit: <span id="finance-year-expenses">0 €</span> · Neto: <span id="finance-year-net">0 €</span></small></div>
-                    <div class="finance-card"><span id="finance-month-label">Fitimi neto i muajit aktual</span><strong id="finance-month-total">0 €</strong><small>Të ardhura: <span id="finance-month-revenue">0 €</span> · Pagesa stafit: <span id="finance-month-expenses">0 €</span></small></div>
+                    <div class="finance-card">
+                        <span>Të ardhura nga produksioni · të gjitha vitet</span>
+                        <strong id="finance-total">0 €</strong>
+                        <div class="finance-breakdown-values">
+                            <p><span>Pagesa e stafit</span><strong id="finance-total-expenses">0 €</strong></p>
+                            <p><span>Mbetja e produksionit</span><strong id="finance-total-net">0 €</strong></p>
+                        </div>
+                    </div>
+                    <div class="finance-card">
+                        <span>Të ardhura nga produksioni · viti <b id="finance-year-label"></b></span>
+                        <strong id="finance-year-total">0 €</strong>
+                        <div class="finance-breakdown-values">
+                            <p><span>Pagesa e stafit</span><strong id="finance-year-expenses">0 €</strong></p>
+                            <p><span>Mbetja e produksionit</span><strong id="finance-year-net">0 €</strong></p>
+                        </div>
+                    </div>
+                    <div class="finance-card">
+                        <span id="finance-month-label">Të ardhura nga produksioni · muaji aktual</span>
+                        <strong id="finance-month-total">0 €</strong>
+                        <div class="finance-breakdown-values">
+                            <p><span>Pagesa e stafit</span><strong id="finance-month-expenses">0 €</strong></p>
+                            <p><span>Mbetja e produksionit</span><strong id="finance-month-net">0 €</strong></p>
+                        </div>
+                    </div>
                 </div>
                 <div class="finance-controls">
                     <div class="form-group"><label for="finance-year">Viti</label><select id="finance-year"></select></div>
@@ -290,6 +325,18 @@
                 </div>
                 <h3 style="margin-top:22px;">Të ardhurat sipas muajve</h3>
                 <div id="finance-breakdown" class="finance-breakdown"></div>
+                <div class="staff-report-heading">
+                    <h3>Pagesat sipas punëtorit</h3>
+                    <button id="staff-payments-toggle" type="button" class="btn-secondary" aria-expanded="false" aria-controls="staff-payments-content">Shfaq pagesat e stafit</button>
+                </div>
+                <div id="staff-payments-content" hidden>
+                    <p class="hint">Klikoni te emri për të parë shumën totale dhe eventet, nga më i hershmi.</p>
+                    <div class="form-group staff-payment-controls">
+                        <label for="staff-payments-year">Filtro sipas vitit</label>
+                        <select id="staff-payments-year"><option value="all">Të gjitha vitet</option></select>
+                    </div>
+                    <div id="staff-payments-list" class="staff-payment-report"></div>
+                </div>
                 <h3>Historiku i pagesave</h3>
                 <div id="finance-list" class="finance-list" style="margin-top:12px;"></div>
             </div>
@@ -636,6 +683,66 @@
             }, 0);
         }
 
+        function shfaqPagesatStafit(events) {
+            const staffPayments = new Map();
+            events.forEach(event => {
+                (event.staffAssignments || []).forEach(staff => {
+                    const name = String(staff.name || '').trim() || 'Pa emër';
+                    const key = staff.staffId
+                        ? `id:${staff.staffId}`
+                        : `name:${name.toLocaleLowerCase()}`;
+                    const amount = Number(staff.paymentAmount);
+                    const amountCents = Number.isFinite(amount) ? Math.round(amount * 100) : 0;
+                    if (!staffPayments.has(key)) {
+                        staffPayments.set(key, { name, totalCents: 0, events: [] });
+                    }
+                    const payment = staffPayments.get(key);
+                    payment.totalCents += amountCents;
+                    payment.events.push({
+                        name: event.cifti || 'Pa emër',
+                        type: event.lloji || 'Event',
+                        date: dataEventit(event),
+                        dateValue: event.dataOra,
+                        position: staff.position || '',
+                        amountCents
+                    });
+                });
+            });
+
+            const records = Array.from(staffPayments.values())
+                .sort((a, b) => b.totalCents - a.totalCents || a.name.localeCompare(b.name, 'sq'));
+            const list = document.getElementById('staff-payments-list');
+            if (!records.length) {
+                list.innerHTML = '<p>Nuk ka pagesa të stafit në eventet e paguara.</p>';
+                return;
+            }
+
+            list.innerHTML = records.map(staff => {
+                const eventHistory = staff.events
+                    .sort((a, b) => {
+                        const firstDate = a.date.getTime();
+                        const secondDate = b.date.getTime();
+                        return (Number.isNaN(firstDate) ? Infinity : firstDate) -
+                            (Number.isNaN(secondDate) ? Infinity : secondDate);
+                    })
+                    .map((event, index) => `
+                        <div class="staff-payment-event">
+                            <p>${index + 1}. <strong>${escapeHtml(event.name)}</strong> · ${escapeHtml(event.type)} · ${formatoDataOra(event.dateValue)}${event.position ? ` · Pozicioni: ${escapeHtml(event.position)}` : ''}</p>
+                            <strong>${formatoEuro(event.amountCents / 100)}</strong>
+                        </div>
+                    `).join('');
+                return `
+                    <details>
+                        <summary>
+                            <span><strong>${escapeHtml(staff.name)}</strong><br><small>${staff.events.length} ${staff.events.length === 1 ? 'event' : 'evente'}</small></span>
+                            <strong>${formatoEuro(staff.totalCents / 100)}</strong>
+                        </summary>
+                        <div class="staff-payment-history">${eventHistory}</div>
+                    </details>
+                `;
+            }).join('');
+        }
+
         function eshtePaguar(event) {
             return event.paymentStatus === 'paid';
         }
@@ -664,6 +771,11 @@
             yearSelect.innerHTML = yearValues.map(year => `<option value="${year}">${year}</option>`).join('');
             yearSelect.value = yearValues.includes(selectedYear) ? selectedYear : String(now.getFullYear());
             if (!yearSelect.value && yearValues.length) yearSelect.value = yearValues[0];
+            const staffYearSelect = document.getElementById('staff-payments-year');
+            const selectedStaffYear = staffYearSelect.value;
+            staffYearSelect.innerHTML = '<option value="all">Të gjitha vitet</option>' +
+                yearValues.map(year => `<option value="${year}">${year}</option>`).join('');
+            staffYearSelect.value = yearValues.includes(selectedStaffYear) ? selectedStaffYear : 'all';
             if (!financeFiltersInitialized) {
                 document.getElementById('finance-month').value = String(now.getMonth() + 1);
                 financeFiltersInitialized = true;
@@ -675,6 +787,10 @@
             const paidEvents = terminetArray.filter(eshtePaguar);
             const yearEvents = paidEvents.filter(event => dataEventit(event).getFullYear() === year);
             const monthEvents = yearEvents.filter(event => month === 'all' || dataEventit(event).getMonth() + 1 === Number(month));
+            const staffYear = staffYearSelect.value;
+            const staffReportEvents = staffYear === 'all'
+                ? paidEvents
+                : paidEvents.filter(event => dataEventit(event).getFullYear() === Number(staffYear));
             const currentMonthEvents = paidEvents.filter(event =>
                 dataEventit(event).getFullYear() === now.getFullYear() &&
                 dataEventit(event).getMonth() === now.getMonth()
@@ -694,12 +810,12 @@
             document.getElementById('finance-year-total').textContent = formatoEuro(yearTotal);
             document.getElementById('finance-year-expenses').textContent = formatoEuro(yearExpenses);
             document.getElementById('finance-year-net').textContent = formatoEuro(yearTotal - yearExpenses);
-            document.getElementById('finance-month-total').textContent = formatoEuro(currentMonthRevenue - currentMonthExpenses);
-            document.getElementById('finance-month-revenue').textContent = formatoEuro(currentMonthRevenue);
+            document.getElementById('finance-month-total').textContent = formatoEuro(currentMonthRevenue);
             document.getElementById('finance-month-expenses').textContent = formatoEuro(currentMonthExpenses);
+            document.getElementById('finance-month-net').textContent = formatoEuro(currentMonthRevenue - currentMonthExpenses);
             document.getElementById('finance-year-label').textContent = String(year);
             document.getElementById('finance-month-label').textContent =
-                `Fitimi neto · ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+                `Të ardhura nga produksioni · ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
 
             document.getElementById('finance-breakdown').innerHTML = monthNames.map((name, index) => {
                 const total = yearEvents
@@ -707,6 +823,7 @@
                     .reduce((sum, event) => sum + shumaEventit(event), 0);
                 return `<div class="month-total"><span>${name}</span><strong>${formatoEuro(total)}</strong></div>`;
             }).join('');
+            shfaqPagesatStafit(staffReportEvents);
 
             const filteredEvents = monthEvents
                 .filter(event => String(event.cifti || '').toLocaleLowerCase().includes(search))
@@ -804,6 +921,15 @@
         document.getElementById('finance-year').addEventListener('change', shfaqFinancat);
         document.getElementById('finance-month').addEventListener('change', shfaqFinancat);
         document.getElementById('finance-search').addEventListener('input', shfaqFinancat);
+        document.getElementById('staff-payments-year').addEventListener('change', shfaqFinancat);
+        document.getElementById('staff-payments-toggle').addEventListener('click', () => {
+            const content = document.getElementById('staff-payments-content');
+            const button = document.getElementById('staff-payments-toggle');
+            const expanded = button.getAttribute('aria-expanded') === 'true';
+            button.setAttribute('aria-expanded', String(!expanded));
+            button.textContent = expanded ? 'Shfaq pagesat e stafit' : 'Fshih pagesat e stafit';
+            content.hidden = expanded;
+        });
         window.setInterval(() => {
             if (currentRole === 'admin') shfaqTerminet();
         }, 60000);
