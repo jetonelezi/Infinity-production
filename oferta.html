@@ -122,7 +122,7 @@
 
     <main>
       <h1>Krijo ofertë për klientin</h1>
-      <p class="intro">Zgjidhni Dasmë, Syneti ose Fejesë, plotësoni të dhënat, pajisjet dhe shërbimet. Oferta e përgatitur mund të shkarkohet si fotografi ose të ruhet si PDF.</p>
+      <p class="intro">Zgjidhni llojin e eventit, plotësoni të dhënat, pajisjet dhe shërbimet. Oferta e përgatitur mund të shkarkohet si fotografi ose të ruhet si PDF.</p>
 
       <form id="offer-form" class="form-card">
         <section class="form-section">
@@ -131,6 +131,8 @@
             <button class="action offer-type-choice" type="button" data-offer-type-choice="dasme" aria-pressed="true">💍 Dasmë</button>
             <button class="action offer-type-choice" type="button" data-offer-type-choice="syneti" aria-pressed="false">🎉 Syneti</button>
             <button class="action offer-type-choice" type="button" data-offer-type-choice="fejesa" aria-pressed="false">💐 Fejesë</button>
+            <button class="action offer-type-choice" type="button" data-offer-type-choice="babinja" aria-pressed="false">🍼 Babinja</button>
+            <button class="action offer-type-choice" type="button" data-offer-type-choice="tjeter" aria-pressed="false">✨ Tjetër</button>
           </div>
           <input id="offer-type" type="hidden" value="dasme">
         </section>
@@ -162,6 +164,22 @@
           <h2>💍 Të dhënat e të fejuarve</h2>
           <div class="fields">
             <div class="field full"><label for="offer-engaged-name">Emri dhe mbiemri i të fejuarit</label><input id="offer-engaged-name" autocomplete="off" disabled></div>
+          </div>
+        </section>
+
+        <section class="form-section" data-offer-panel="babinja" hidden>
+          <h2>🍼 Të dhënat e familjes</h2>
+          <div class="fields">
+            <div class="field"><label for="offer-baby-name">Emri i foshnjës</label><input id="offer-baby-name" autocomplete="off" disabled></div>
+            <div class="field"><label for="offer-baby-parent-name">Emri i prindit / familjes</label><input id="offer-baby-parent-name" autocomplete="off" disabled></div>
+          </div>
+        </section>
+
+        <section class="form-section" data-offer-panel="tjeter" hidden>
+          <h2>✨ Të dhënat e klientit dhe eventit</h2>
+          <div class="fields">
+            <div class="field"><label for="offer-other-event-type">Lloji i eventit</label><input id="offer-other-event-type" placeholder="p.sh. Ditëlindje" autocomplete="off" disabled></div>
+            <div class="field"><label for="offer-other-contact-name">Emri i klientit</label><input id="offer-other-contact-name" autocomplete="off" disabled></div>
           </div>
         </section>
 
@@ -255,6 +273,34 @@
               <div class="field"><label for="offer-engagement-cameras">Sa kamera</label><input id="offer-engagement-cameras" type="number" min="0" step="1" placeholder="p.sh. 2" disabled></div>
               <div class="field"><label for="offer-engagement-people">Sa persona nga ekipi</label><input id="offer-engagement-people" type="number" min="0" step="1" placeholder="p.sh. 3" disabled></div>
               <div class="field full"><label for="offer-engagement-models">Cilat kamera / pajisje</label><textarea id="offer-engagement-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="form-section" data-offer-panel="babinja" hidden>
+          <h2>📅 Të dhënat e babinjës</h2>
+          <article class="event-card" data-single-event-card>
+            <div class="fields">
+              <div class="field"><label for="offer-babinja-date">Data</label><input id="offer-babinja-date" type="date" disabled></div>
+              <div class="field"><label for="offer-babinja-time">Ora</label><input id="offer-babinja-time" type="time" disabled></div>
+              <div class="field full"><label for="offer-babinja-location">Lokacioni</label><input id="offer-babinja-location" disabled></div>
+              <div class="field"><label for="offer-babinja-cameras">Sa kamera</label><input id="offer-babinja-cameras" type="number" min="0" step="1" placeholder="p.sh. 2" disabled></div>
+              <div class="field"><label for="offer-babinja-people">Sa persona nga ekipi</label><input id="offer-babinja-people" type="number" min="0" step="1" placeholder="p.sh. 3" disabled></div>
+              <div class="field full"><label for="offer-babinja-models">Cilat kamera / pajisje</label><textarea id="offer-babinja-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="form-section" data-offer-panel="tjeter" hidden>
+          <h2>📅 Të dhënat e eventit</h2>
+          <article class="event-card" data-single-event-card>
+            <div class="fields">
+              <div class="field"><label for="offer-other-date">Data</label><input id="offer-other-date" type="date" disabled></div>
+              <div class="field"><label for="offer-other-time">Ora</label><input id="offer-other-time" type="time" disabled></div>
+              <div class="field full"><label for="offer-other-location">Lokacioni</label><input id="offer-other-location" disabled></div>
+              <div class="field"><label for="offer-other-cameras">Sa kamera</label><input id="offer-other-cameras" type="number" min="0" step="1" placeholder="p.sh. 2" disabled></div>
+              <div class="field"><label for="offer-other-people">Sa persona nga ekipi</label><input id="offer-other-people" type="number" min="0" step="1" placeholder="p.sh. 3" disabled></div>
+              <div class="field full"><label for="offer-other-models">Cilat kamera / pajisje</label><textarea id="offer-other-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
             </div>
           </article>
         </section>
@@ -405,7 +451,7 @@
         : new Date(`${dateValue}T12:00:00`);
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
-      return `${day}.${month}.${date.getFullYear()}`;
+      return `${day}/${month}/${date.getFullYear()}`;
     }
 
     function updatePriceCalculation() {
@@ -511,7 +557,8 @@
             guestCount: '',
             order: 0
           }
-        : {
+        : type === 'fejesa'
+          ? {
             title: 'FEJESA',
             date: value('offer-engagement-date'),
             time: value('offer-engagement-time'),
@@ -521,7 +568,30 @@
             cameraModels: value('offer-engagement-models'),
             guestCount: '',
             order: 0
-          };
+          }
+          : type === 'babinja'
+            ? {
+                title: 'BABINJA',
+                date: value('offer-babinja-date'),
+                time: value('offer-babinja-time'),
+                location: value('offer-babinja-location'),
+                cameras: value('offer-babinja-cameras'),
+                people: value('offer-babinja-people'),
+                cameraModels: value('offer-babinja-models'),
+                guestCount: '',
+                order: 0
+              }
+            : {
+                title: value('offer-other-event-type').toUpperCase() || 'EVENT TJETËR',
+                date: value('offer-other-date'),
+                time: value('offer-other-time'),
+                location: value('offer-other-location'),
+                cameras: value('offer-other-cameras'),
+                people: value('offer-other-people'),
+                cameraModels: value('offer-other-models'),
+                guestCount: '',
+                order: 0
+              };
       const events = (type === 'dasme' ? weddingEvents : [singleEvent]).sort((first, second) => {
         if (!first.date && !second.date) return first.order - second.order;
         if (!first.date) return 1;
@@ -543,7 +613,20 @@
                 value('offer-mother-name') && `Nëna: ${value('offer-mother-name')}`
               ].filter(Boolean).join(' | ')
             }
-          : {
+          : type === 'babinja'
+            ? {
+                customerTitle: 'FAMILJA',
+                customerName: [
+                  value('offer-baby-name') && `Foshnja: ${value('offer-baby-name')}`,
+                  value('offer-baby-parent-name') && `Prindi/familja: ${value('offer-baby-parent-name')}`
+                ].filter(Boolean).join(' | ')
+              }
+            : type === 'tjeter'
+              ? {
+                  customerTitle: 'KLIENTI',
+                  customerName: value('offer-other-contact-name')
+                }
+              : {
               customerTitle: 'TË FEJUARIT',
               customerName: value('offer-engaged-name')
             };
