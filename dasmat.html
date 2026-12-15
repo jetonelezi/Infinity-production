@@ -170,9 +170,29 @@
         .finance-actions { display: flex; gap: 6px; }
         .finance-actions button { width: auto; margin: 0; }
         .past-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
+        .agenda-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .agenda-toolbar > div { display: flex; gap: 8px; }
+        .agenda-toolbar button { width: auto; }
+        .agenda-period-selectors { display: flex; gap: 8px; }
+        .agenda-period-selectors label { display: flex; align-items: center; gap: 6px; color: #555; font-size: 0.88rem; font-weight: 600; }
+        .agenda-period-selectors select { border: 1px solid #ccc; border-radius: 6px; background: #fff; padding: 9px; font: inherit; }
+        .agenda-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+        .agenda-weekday { padding: 8px 2px; text-align: center; color: #777; font-size: 0.82rem; font-weight: 600; }
+        .agenda-day { position: relative; min-height: 78px; padding: 8px; border: 1px solid #e6e6e6; border-radius: 7px; background: #fff; color: #333; font: inherit; text-align: left; cursor: pointer; }
+        .agenda-day:hover { border-color: #d4af37; background: #fffaf0; }
+        .agenda-day.other-month { color: #aaa; background: #fafafa; }
+        .agenda-day.today .agenda-day-number { color: #b8962e; font-weight: 700; }
+        .agenda-day.selected { border: 2px solid #d4af37; background: #fffaf0; }
+        .agenda-day.has-events::after { position: absolute; right: 8px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: #d4af37; content: ""; }
+        .agenda-event-count { display: block; margin-top: 9px; color: #777; font-size: 0.72rem; }
+        .agenda-day-events { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+        .agenda-event { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; border: 1px solid #eee; border-left: 4px solid #d4af37; border-radius: 8px; padding: 12px; }
+        .agenda-event-time { color: #9a761d; font-weight: 700; }
+        .agenda-event p { margin-top: 4px; color: #666; font-size: 0.88rem; }
+        .agenda-event-status { color: #777 !important; font-weight: 600; }
 
         /* Ndarjet e fshehura fillimisht */
-        #app-screen, #view-section, #add-section, #staff-section, #settings-section, #finance-section, #past-event-section { display: none; }
+        #app-screen, #view-section, #agenda-section, #add-section, #staff-section, #settings-section, #finance-section, #parat-section, #past-event-section { display: none; }
 
         footer { text-align: center; padding: 20px; margin-top: 40px; color: #888; font-size: 0.9rem; }
         footer a { color: #d4af37; text-decoration: none; }
@@ -181,6 +201,9 @@
             .termin-item { flex-direction: column; }
             .admin-actions { margin: 15px 0 0; width: 100%; min-width: 0; }
             .staff-whatsapp-list { display: grid; grid-template-columns: 1fr; }
+            .agenda-day { min-height: 58px; padding: 6px; font-size: 0.85rem; }
+            .agenda-event-count { font-size: 0.65rem; }
+            .agenda-weekday { font-size: 0.72rem; }
             header { flex-direction: column; gap: 12px; padding: 15px; }
             nav ul { justify-content: center; flex-wrap: wrap; gap: 8px; }
             nav ul li a { font-size: 0.85rem; padding: 5px; }
@@ -212,10 +235,12 @@
             <nav>
                 <ul>
                     <li><a id="nav-view" onclick="ndryshoFaqen('view')" class="active">Shiko Terminet</a></li>
+                    <li><a id="nav-agenda" onclick="ndryshoFaqen('agenda')">AGJENDA</a></li>
                     <li class="admin-nav"><a id="nav-add" onclick="ndryshoFaqen('add')">Shto Termin</a></li>
                     <li class="admin-nav"><a id="nav-staff" onclick="ndryshoFaqen('staff')">Puntorët</a></li>
                     <li class="admin-nav"><a id="nav-settings" onclick="ndryshoFaqen('settings')">Cilësimet</a></li>
                     <li class="admin-nav"><a id="nav-finance" onclick="ndryshoFaqen('finance')">Financat</a></li>
+                    <li class="admin-nav"><a id="nav-parat" onclick="ndryshoFaqen('parat')">PARAT</a></li>
                     <li class="admin-nav"><a id="nav-past-event" onclick="ndryshoFaqen('past-event')">Event i kaluar</a></li>
                     <li><button class="btn-logout" onclick="dil()">Dil</button></li>
                 </ul>
@@ -258,6 +283,29 @@
             <div id="view-section" class="card">
                 <h2>Lista e Termineve</h2>
                 <div id="termin-list" class="termin-list"></div>
+            </div>
+
+            <div id="agenda-section" class="card">
+                <h2>AGJENDA</h2>
+                <p style="color:#666; margin:-8px 0 18px;">Shikoni terminet e planifikuara dhe eventet e kaluara sipas muajit, vitit dhe orës.</p>
+                <div class="agenda-toolbar">
+                    <button type="button" class="btn-secondary" onclick="ndryshoMuajinAgjendes(-1)">← Muaji paraprak</button>
+                    <div class="agenda-period-selectors">
+                        <label>Muaji
+                            <select id="agenda-month-select" aria-label="Zgjidh muajin"></select>
+                        </label>
+                        <label>Viti
+                            <select id="agenda-year-select" aria-label="Zgjidh vitin"></select>
+                        </label>
+                    </div>
+                    <div>
+                        <button type="button" class="btn-secondary" onclick="shkoSotNeAgjende()">Sot</button>
+                        <button type="button" class="btn-secondary" onclick="ndryshoMuajinAgjendes(1)">Muaji tjetër →</button>
+                    </div>
+                </div>
+                <div id="agenda-calendar" class="agenda-calendar" aria-label="Kalendar mujor"></div>
+                <h3 id="agenda-selected-date" style="margin-top:24px;"></h3>
+                <div id="agenda-day-events" class="agenda-day-events"></div>
             </div>
 
             <div id="staff-section" class="card">
@@ -339,6 +387,44 @@
                 </div>
                 <h3>Historiku i pagesave</h3>
                 <div id="finance-list" class="finance-list" style="margin-top:12px;"></div>
+            </div>
+
+            <div id="parat-section" class="card">
+                <h2>PARAT</h2>
+                <p style="color:#666; margin:-8px 0 18px;">Regjistrimet këtu janë të ndara nga terminet dhe financat e dasmave.</p>
+                <div class="finance-summary">
+                    <div class="finance-card"><span>Gjithsej të hyra</span><strong id="parat-total-income">0 €</strong></div>
+                    <div class="finance-card"><span>Gjithsej shpenzime</span><strong id="parat-total-expenses">0 €</strong></div>
+                    <div class="finance-card"><span>Bilanci</span><strong id="parat-balance">0 €</strong></div>
+                </div>
+                <form id="parat-form">
+                    <input type="hidden" id="parat-edit-id">
+                    <div class="past-form-grid">
+                        <div class="form-group">
+                            <label for="parat-title">Emri / përshkrimi</label>
+                            <input id="parat-title" type="text" placeholder="P.sh. Rroga, reklamë private" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="parat-type">Lloji i regjistrimit</label>
+                            <select id="parat-type" required>
+                                <option value="income">Hyrje</option>
+                                <option value="expense">Shpenzim</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label for="parat-date">Data</label><input id="parat-date" type="date" required></div>
+                        <div class="form-group"><label id="parat-amount-label" for="parat-amount">Shuma e hyrjes (€)</label><input id="parat-amount" type="number" min="0.01" step="0.01" required></div>
+                    </div>
+                    <div class="form-group"><label for="parat-notes">Shënime</label><textarea id="parat-notes" rows="2"></textarea></div>
+                    <div class="form-group">
+                        <label>Puntorët</label>
+                        <button type="button" class="btn-secondary" onclick="hapModalStafin('money')">Zgjidh Stafin</button>
+                        <div id="selected-staff-money" style="margin-top:10px;"></div>
+                    </div>
+                    <button id="parat-submit" type="submit" class="btn-primary">Ruaj regjistrimin</button>
+                    <button id="parat-cancel" type="button" class="btn-cancel" style="display:none; width:100%; margin-top:8px;" onclick="anuloModifikiminParave()">Anulo modifikimin</button>
+                </form>
+                <h3 style="margin-top:28px;">Historiku i PARAT</h3>
+                <div id="parat-list" class="finance-list" style="margin-top:12px;"></div>
             </div>
 
             <div id="past-event-section" class="card">
@@ -442,13 +528,16 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         let terminetArray = [];
+        let moneyRecordsArray = [];
         let puntoretArray = [];
         let currentRole = null;
         let currentLoginRole = 'admin';
         let currentWorker = null;
-        let selectedStaff = { add: [], edit: [], past: [] };
+        let selectedStaff = { add: [], edit: [], past: [], money: [] };
         let staffModalMode = 'add';
         let financeFiltersInitialized = false;
+        let agendaMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        let agendaSelectedDate = dataSotme();
 
         function handleEnter(e) { if (e.key === 'Enter') kontrolloHyrjen(); }
 
@@ -524,19 +613,24 @@
         function dil() { location.reload(); }
 
         function ndryshoFaqen(faqja) {
-            if (currentRole !== 'admin' && ['add', 'staff', 'settings', 'finance', 'past-event'].includes(faqja)) return;
+            if (currentRole !== 'admin' && ['add', 'staff', 'settings', 'finance', 'parat', 'past-event'].includes(faqja)) return;
             document.getElementById('view-section').style.display = (faqja === 'view' ? 'block' : 'none');
+            document.getElementById('agenda-section').style.display = (faqja === 'agenda' ? 'block' : 'none');
             document.getElementById('add-section').style.display = (faqja === 'add' ? 'block' : 'none');
             document.getElementById('staff-section').style.display = (faqja === 'staff' ? 'block' : 'none');
             document.getElementById('settings-section').style.display = (faqja === 'settings' ? 'block' : 'none');
             document.getElementById('finance-section').style.display = (faqja === 'finance' ? 'block' : 'none');
+            document.getElementById('parat-section').style.display = (faqja === 'parat' ? 'block' : 'none');
             document.getElementById('past-event-section').style.display = (faqja === 'past-event' ? 'block' : 'none');
             document.getElementById('nav-view').className = (faqja === 'view' ? 'active' : '');
+            document.getElementById('nav-agenda').className = (faqja === 'agenda' ? 'active' : '');
             document.getElementById('nav-add').className = (faqja === 'add' ? 'active' : '');
             document.getElementById('nav-staff').className = (faqja === 'staff' ? 'active' : '');
             document.getElementById('nav-settings').className = (faqja === 'settings' ? 'active' : '');
             document.getElementById('nav-finance').className = (faqja === 'finance' ? 'active' : '');
+            document.getElementById('nav-parat').className = (faqja === 'parat' ? 'active' : '');
             document.getElementById('nav-past-event').className = (faqja === 'past-event' ? 'active' : '');
+            if (faqja === 'agenda') shfaqAgjenden();
         }
 
         function lexoNgaFirebase() {
@@ -546,6 +640,16 @@
                 shfaqTerminet();
                 shfaqFinancat();
             });
+            if (currentRole === 'admin') {
+                db.collection('parat').onSnapshot((snap) => {
+                    moneyRecordsArray = [];
+                    snap.forEach(doc => moneyRecordsArray.push({id: doc.id, ...doc.data()}));
+                    shfaqParat();
+                }, (error) => {
+                    console.error('Gabim gjatë leximit të regjistrimeve PARAT:', error);
+                    alert('Regjistrimet PARAT nuk mund të ngarkoheshin.');
+                });
+            }
         }
 
         function escapeHtml(value) {
@@ -614,7 +718,128 @@
             return `${day}/${month}/${year}${time ? ` ${time}` : ''}`;
         }
 
+        function terminetPerAgjenden() {
+            const appointments = terminetArray.filter(event =>
+                /^\d{4}-\d{2}-\d{2}/.test(String(event.dataOra || ''))
+            );
+            return currentRole === 'worker'
+                ? appointments.filter(event => (event.staffAssignments || []).some(staff => staff.staffId === currentWorker.id))
+                : appointments;
+        }
+
+        function shfaqAgjenden() {
+            const calendar = document.getElementById('agenda-calendar');
+            if (!calendar) return;
+
+            const year = agendaMonth.getFullYear();
+            const month = agendaMonth.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const offset = (firstDay.getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const cellCount = Math.ceil((offset + daysInMonth) / 7) * 7;
+            const events = terminetPerAgjenden();
+            const monthNames = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
+            const eventYears = events
+                .map(event => Number(String(event.dataOra || '').slice(0, 4)))
+                .filter(eventYear => Number.isInteger(eventYear));
+            const currentYear = new Date().getFullYear();
+            const firstYear = eventYears.reduce((earliest, eventYear) => Math.min(earliest, eventYear), Math.min(currentYear - 10, year));
+            const lastYear = eventYears.reduce((latest, eventYear) => Math.max(latest, eventYear), Math.max(currentYear + 5, year));
+            const eventsPerDate = new Map();
+            events.forEach(event => {
+                const date = String(event.dataOra).slice(0, 10);
+                eventsPerDate.set(date, (eventsPerDate.get(date) || 0) + 1);
+            });
+            const weekdays = ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'];
+            const monthSelect = document.getElementById('agenda-month-select');
+            const yearSelect = document.getElementById('agenda-year-select');
+            monthSelect.innerHTML = monthNames.map((name, index) => `<option value="${index}">${name}</option>`).join('');
+            monthSelect.value = String(month);
+            const yearOptions = [];
+            for (let optionYear = lastYear; optionYear >= firstYear; optionYear--) {
+                yearOptions.push(`<option value="${optionYear}">${optionYear}</option>`);
+            }
+            yearSelect.innerHTML = yearOptions.join('');
+            yearSelect.value = String(year);
+            calendar.innerHTML = weekdays.map(day => `<div class="agenda-weekday">${day}</div>`).join('');
+
+            for (let index = 0; index < cellCount; index++) {
+                const date = new Date(year, month, index - offset + 1);
+                const dateValue = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                const eventCount = eventsPerDate.get(dateValue) || 0;
+                const isToday = dateValue === dataSotme();
+                const classes = [
+                    'agenda-day',
+                    date.getMonth() !== month ? 'other-month' : '',
+                    dateValue === agendaSelectedDate ? 'selected' : '',
+                    isToday ? 'today' : '',
+                    eventCount ? 'has-events' : ''
+                ].filter(Boolean).join(' ');
+                calendar.insertAdjacentHTML('beforeend', `
+                    <button type="button" class="${classes}" aria-label="${dateValue}${eventCount ? `, ${eventCount} ${eventCount === 1 ? 'termin' : 'termine'}` : ''}" onclick="zgjedhDatenAgjendes('${dateValue}')">
+                        <span class="agenda-day-number">${date.getDate()}</span>
+                        ${eventCount ? `<span class="agenda-event-count">${eventCount} ${eventCount === 1 ? 'termin' : 'termine'}</span>` : ''}
+                    </button>
+                `);
+            }
+
+            document.getElementById('agenda-selected-date').textContent = `Terminet për ${formatoDataOra(agendaSelectedDate)}`;
+            const dayEvents = events
+                .filter(event => String(event.dataOra || '').slice(0, 10) === agendaSelectedDate)
+                .sort((a, b) => String(a.dataOra || '').localeCompare(String(b.dataOra || '')));
+            const list = document.getElementById('agenda-day-events');
+            if (!dayEvents.length) {
+                list.innerHTML = '<p>Nuk ka termine të planifikuara në këtë datë.</p>';
+                return;
+            }
+            list.innerHTML = dayEvents.map(event => {
+                const rawTime = String(event.dataOra || '').split('T')[1];
+                const time = event.historik ? 'Pa orë' : (rawTime ? rawTime.slice(0, 5) : 'Pa orë');
+                const staffNames = (event.staffAssignments || []).map(staff => escapeHtml(staff.name)).join(', ');
+                return `
+                    <div class="agenda-event">
+                        <div class="agenda-event-time">${escapeHtml(time)}</div>
+                        <div>
+                            <strong>${escapeHtml(event.cifti || 'Termin')}</strong>
+                            <p>${escapeHtml(event.lloji || 'Event')}${event.lokacioni ? ` · ${escapeHtml(event.lokacioni)}` : ''}</p>
+                            ${event.historik ? '<p class="agenda-event-status">Event i kaluar</p>' : ''}
+                            ${staffNames ? `<p>Stafi: ${staffNames}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.zgjedhDatenAgjendes = (date) => {
+            agendaSelectedDate = date;
+            const [year, month] = date.split('-').map(Number);
+            agendaMonth = new Date(year, month - 1, 1);
+            shfaqAgjenden();
+        };
+
+        window.ndryshoMuajinAgjendes = (offset) => {
+            agendaMonth = new Date(agendaMonth.getFullYear(), agendaMonth.getMonth() + offset, 1);
+            agendaSelectedDate = `${agendaMonth.getFullYear()}-${String(agendaMonth.getMonth() + 1).padStart(2, '0')}-01`;
+            shfaqAgjenden();
+        };
+
+        window.ndryshoPeriudhenAgjendes = () => {
+            const year = Number(document.getElementById('agenda-year-select').value);
+            const month = Number(document.getElementById('agenda-month-select').value);
+            agendaMonth = new Date(year, month, 1);
+            agendaSelectedDate = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+            shfaqAgjenden();
+        };
+
+        window.shkoSotNeAgjende = () => {
+            agendaSelectedDate = dataSotme();
+            const today = new Date();
+            agendaMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            shfaqAgjenden();
+        };
+
         function shfaqTerminet() {
+            shfaqAgjenden();
             const list = document.getElementById('termin-list');
             list.innerHTML = '';
             const activeEvents = terminetArray.filter(t => !t.historik);
@@ -754,6 +979,95 @@
         function formatoEuro(amount) {
             return new Intl.NumberFormat('sq-AL', { style: 'currency', currency: 'EUR' }).format(amount);
         }
+
+        function shfaqParat() {
+            const incomeCents = moneyRecordsArray
+                .filter(record => record.type === 'income')
+                .reduce((sum, record) => sum + Math.round((Number(record.amount) || 0) * 100), 0);
+            const expensesCents = moneyRecordsArray
+                .filter(record => record.type === 'expense')
+                .reduce((sum, record) => sum + Math.round((Number(record.amount) || 0) * 100), 0);
+            document.getElementById('parat-total-income').textContent = formatoEuro(incomeCents / 100);
+            document.getElementById('parat-total-expenses').textContent = formatoEuro(expensesCents / 100);
+            document.getElementById('parat-balance').textContent = formatoEuro((incomeCents - expensesCents) / 100);
+
+            const records = moneyRecordsArray.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            const list = document.getElementById('parat-list');
+            if (!records.length) {
+                list.innerHTML = '<p>Nuk ka ende regjistrime në PARAT.</p>';
+                return;
+            }
+            list.innerHTML = records.map(record => {
+                const isExpense = record.type === 'expense';
+                const staff = (record.staffAssignments || []).map(person =>
+                    `${escapeHtml(person.name)}${person.position ? ` — ${escapeHtml(person.position)}` : ''} (${formatoEuro(Number(person.paymentAmount) || 0)})`
+                ).join(', ');
+                return `
+                    <div class="finance-item" style="border-left-color:${isExpense ? '#d84343' : '#2e9d62'};">
+                        <div>
+                            <strong>${escapeHtml(record.title || 'Pa emër')}</strong>
+                            <p>${isExpense ? 'Shpenzim' : 'Hyrje'} · ${formatoDataOra(record.date)}</p>
+                            ${record.notes ? `<p>${escapeHtml(record.notes)}</p>` : ''}
+                            ${staff ? `<p>Stafi: ${staff}</p>` : ''}
+                        </div>
+                        <strong class="amount" style="color:${isExpense ? '#d84343' : '#218c54'};">${isExpense ? '-' : '+'}${formatoEuro(Number(record.amount) || 0)}</strong>
+                        <div class="finance-actions">
+                            <button type="button" class="btn-edit" onclick="modifikoParat('${record.id}')">Modifiko</button>
+                            <button type="button" class="btn-delete" onclick="fshijParat('${record.id}')">Fshi</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function perditesoEtiketenEParave() {
+            const isExpense = document.getElementById('parat-type').value === 'expense';
+            document.getElementById('parat-amount-label').textContent = isExpense ? 'Shuma e shpenzimit (€)' : 'Shuma e hyrjes (€)';
+        }
+
+        function dataSotme() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
+
+        function anuloModifikiminParave() {
+            document.getElementById('parat-form').reset();
+            document.getElementById('parat-edit-id').value = '';
+            document.getElementById('parat-date').value = dataSotme();
+            document.getElementById('parat-submit').textContent = 'Ruaj regjistrimin';
+            document.getElementById('parat-cancel').style.display = 'none';
+            selectedStaff.money = [];
+            shfaqSelectedStaff('money');
+            perditesoEtiketenEParave();
+        }
+
+        window.modifikoParat = (id) => {
+            const record = moneyRecordsArray.find(item => item.id === id);
+            if (!record) return;
+            document.getElementById('parat-edit-id').value = id;
+            document.getElementById('parat-title').value = record.title || '';
+            document.getElementById('parat-type').value = record.type || 'income';
+            document.getElementById('parat-date').value = record.date || '';
+            document.getElementById('parat-amount').value = record.amount || '';
+            document.getElementById('parat-notes').value = record.notes || '';
+            selectedStaff.money = (record.staffAssignments || []).map(person => ({ ...person }));
+            shfaqSelectedStaff('money');
+            perditesoEtiketenEParave();
+            document.getElementById('parat-submit').textContent = 'Ruaj ndryshimet';
+            document.getElementById('parat-cancel').style.display = 'block';
+            document.getElementById('parat-form').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.fshijParat = async (id) => {
+            const record = moneyRecordsArray.find(item => item.id === id);
+            if (!record || !confirm(`Fshini regjistrimin "${record.title || ''}" nga PARAT?`)) return;
+            try {
+                await db.collection('parat').doc(id).delete();
+            } catch (error) {
+                console.error('Gabim gjatë fshirjes së regjistrimit PARAT:', error);
+                alert('Regjistrimi nuk u fshi. Ju lutem provoni përsëri.');
+            }
+        };
 
         function shfaqFinancat() {
             if (!document.getElementById('finance-section')) return;
@@ -922,6 +1236,44 @@
         document.getElementById('finance-month').addEventListener('change', shfaqFinancat);
         document.getElementById('finance-search').addEventListener('input', shfaqFinancat);
         document.getElementById('staff-payments-year').addEventListener('change', shfaqFinancat);
+        document.getElementById('agenda-month-select').addEventListener('change', ndryshoPeriudhenAgjendes);
+        document.getElementById('agenda-year-select').addEventListener('change', ndryshoPeriudhenAgjendes);
+        document.getElementById('parat-type').addEventListener('change', perditesoEtiketenEParave);
+        anuloModifikiminParave();
+        document.getElementById('parat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amount = Number(document.getElementById('parat-amount').value);
+            const date = document.getElementById('parat-date').value;
+            const title = document.getElementById('parat-title').value.trim();
+            if (!title || !date || !Number.isFinite(amount) || amount <= 0) {
+                alert('Vendosni emrin, datën dhe një shumë më të madhe se zero.');
+                return;
+            }
+            const data = {
+                title,
+                type: document.getElementById('parat-type').value,
+                date,
+                amount,
+                notes: document.getElementById('parat-notes').value.trim(),
+                staffAssignments: selectedStaff.money,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            try {
+                const editId = document.getElementById('parat-edit-id').value;
+                if (editId) {
+                    await db.collection('parat').doc(editId).update(data);
+                } else {
+                    await db.collection('parat').add({
+                        ...data,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                anuloModifikiminParave();
+            } catch (error) {
+                console.error('Gabim gjatë ruajtjes së regjistrimit PARAT:', error);
+                alert('Regjistrimi nuk u ruajt. Ju lutem provoni përsëri.');
+            }
+        });
         document.getElementById('staff-payments-toggle').addEventListener('click', () => {
             const content = document.getElementById('staff-payments-content');
             const button = document.getElementById('staff-payments-toggle');
@@ -1147,7 +1499,9 @@
         }
 
         function shfaqSelectedStaff(mode) {
-            const targetId = mode === 'add' ? 'selected-staff-add' : mode === 'edit' ? 'selected-staff-edit' : 'selected-staff-past';
+            const targetId = mode === 'add' ? 'selected-staff-add' :
+                mode === 'edit' ? 'selected-staff-edit' :
+                mode === 'money' ? 'selected-staff-money' : 'selected-staff-past';
             const target = document.getElementById(targetId);
             if (!selectedStaff[mode].length) {
                 target.innerHTML = '<span style="color:#777;">Asnjë puntor i zgjedhur.</span>';
