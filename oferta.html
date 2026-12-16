@@ -70,6 +70,8 @@
     .event-card-heading h3 { margin: 0; font-size: 1.08rem; }
     .event-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
     .event-fields[hidden] { display: none; }
+    .add-event-button { margin-top: 12px; }
+    .remove-event-button { flex: 0 0 auto; min-height: 36px; padding: 6px 10px; }
     .action {
       min-height: 44px;
       padding: 9px 14px;
@@ -261,6 +263,8 @@
               <div class="field full"><label for="offer-syneti-models">Cilat kamera / pajisje</label><textarea id="offer-syneti-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
             </div>
           </article>
+          <div data-added-event-list></div>
+          <button class="action add-event-button" type="button" data-add-event>+ Shto event tjetër</button>
         </section>
 
         <section class="form-section" data-offer-panel="fejesa" hidden>
@@ -275,6 +279,8 @@
               <div class="field full"><label for="offer-engagement-models">Cilat kamera / pajisje</label><textarea id="offer-engagement-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
             </div>
           </article>
+          <div data-added-event-list></div>
+          <button class="action add-event-button" type="button" data-add-event>+ Shto event tjetër</button>
         </section>
 
         <section class="form-section" data-offer-panel="babinja" hidden>
@@ -289,6 +295,8 @@
               <div class="field full"><label for="offer-babinja-models">Cilat kamera / pajisje</label><textarea id="offer-babinja-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
             </div>
           </article>
+          <div data-added-event-list></div>
+          <button class="action add-event-button" type="button" data-add-event>+ Shto event tjetër</button>
         </section>
 
         <section class="form-section" data-offer-panel="tjeter" hidden>
@@ -303,6 +311,8 @@
               <div class="field full"><label for="offer-other-models">Cilat kamera / pajisje</label><textarea id="offer-other-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
             </div>
           </article>
+          <div data-added-event-list></div>
+          <button class="action add-event-button" type="button" data-add-event>+ Shto event tjetër</button>
         </section>
 
         <section class="form-section">
@@ -360,6 +370,27 @@
             </div>
           </div>
         </section>
+
+        <template id="extra-event-template">
+          <article class="event-card" data-added-event>
+            <div class="event-card-heading">
+              <h3 data-added-event-heading>Event tjetër</h3>
+              <button class="action remove-event-button" type="button" data-remove-event>Hiqe</button>
+            </div>
+            <div class="fields">
+              <div class="field full">
+                <label>Emri i eventit</label>
+                <input data-extra-field="title" placeholder="p.sh. Mbrëmja familjare" autocomplete="off">
+              </div>
+              <div class="field"><label>Data<input data-extra-field="date" type="date"></label></div>
+              <div class="field"><label>Ora<input data-extra-field="time" type="time"></label></div>
+              <div class="field full"><label>Lokacioni<input data-extra-field="location"></label></div>
+              <div class="field"><label>Sa kamera<input data-extra-field="cameras" type="number" min="0" step="1"></label></div>
+              <div class="field"><label>Sa persona nga ekipi<input data-extra-field="people" type="number" min="0" step="1"></label></div>
+              <div class="field full"><label>Cilat kamera / pajisje<textarea data-extra-field="cameraModels" placeholder="Shkruani pajisjet e planifikuara"></textarea></label></div>
+            </div>
+          </article>
+        </template>
 
         <div class="actions">
           <button class="action primary" type="submit">Përgatit ofertën</button>
@@ -434,6 +465,32 @@
           control.disabled = false;
         });
       }
+    });
+
+    form.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-add-event], [data-remove-event]');
+      if (!button) return;
+
+      if (button.hasAttribute('data-add-event')) {
+        const panel = button.closest('[data-offer-panel]');
+        const list = panel.querySelector('[data-added-event-list]');
+        const card = document.getElementById('extra-event-template').content.firstElementChild.cloneNode(true);
+        const eventNumber = list.children.length + 2;
+        const heading = card.querySelector('[data-added-event-heading]');
+        const titleInput = card.querySelector('[data-extra-field="title"]');
+        heading.textContent = `Eventi ${eventNumber}`;
+        titleInput.addEventListener('input', () => {
+          heading.textContent = titleInput.value.trim() || `Eventi ${eventNumber}`;
+        });
+        card.querySelectorAll('input, textarea').forEach((control) => {
+          control.disabled = panel.hidden;
+        });
+        list.append(card);
+        titleInput.focus();
+        return;
+      }
+
+      button.closest('[data-added-event]').remove();
     });
 
     function formatEuro(amount) {
@@ -592,7 +649,24 @@
                 guestCount: '',
                 order: 0
               };
-      const events = (type === 'dasme' ? weddingEvents : [singleEvent]).sort((first, second) => {
+      const additionalEvents = type === 'dasme'
+        ? []
+        : Array.from(document.querySelectorAll(`[data-offer-panel="${type}"] [data-added-event]`))
+          .map((card, index) => {
+            const field = (name) => card.querySelector(`[data-extra-field="${name}"]`).value.trim();
+            return {
+              title: (field('title') || `EVENTI ${index + 2}`).toUpperCase(),
+              date: field('date'),
+              time: field('time'),
+              location: field('location'),
+              cameras: field('cameras'),
+              people: field('people'),
+              cameraModels: field('cameraModels'),
+              guestCount: '',
+              order: index + 1
+            };
+          });
+      const events = (type === 'dasme' ? weddingEvents : [singleEvent, ...additionalEvents]).sort((first, second) => {
         if (!first.date && !second.date) return first.order - second.order;
         if (!first.date) return 1;
         if (!second.date) return -1;
