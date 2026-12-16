@@ -122,7 +122,7 @@
 
     <main>
       <h1>Krijo ofertë për klientin</h1>
-      <p class="intro">Zgjidhni llojin e eventit, plotësoni të dhënat, pajisjet dhe shërbimet. Oferta e përgatitur mund të shkarkohet si fotografi ose të ruhet si PDF.</p>
+      <p class="intro">Zgjidhni llojin e eventit, plotësoni të dhënat, pajisjet dhe shërbimet. Oferta përgatitet si fotografi A4 në një faqe dhe mund të shkarkohet ose të ruhet si PDF.</p>
 
       <form id="offer-form" class="form-card">
         <section class="form-section">
@@ -697,7 +697,7 @@
         const cameraModels = event.cameraModels.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
         if (cameraModels.length) lines.push(`• Kamerat / pajisjet: ${cameraModels.join(', ')}`);
         if (event.guestCount) lines.push(`• Numri i të ftuarve: ${event.guestCount}`);
-        return { title: `TË DHËNAT E ${event.title}`, lines };
+        return { title: event.title, lines };
       });
       sections.push({
         title: 'ORGANIZIMI I TË FTUARVE',
@@ -712,76 +712,67 @@
       if (data.notes) {
         sections.push({
           title: 'SHËNIME DHE KUSHTE',
-          lines: wrapText(context, data.notes, contentWidth - 64)
+          lines: [data.notes]
         });
       }
       const signatureAndPaymentsHeight = 230;
       const priceHeight = 172;
       const footerGap = 22;
       const contentStart = 305;
-      const fontSize = 29;
-      const bodyLineHeight = fontSize + 14;
-      const headingHeight = fontSize + 52;
-      const sectionGap = 13;
       const contentBottom = height - signatureAndPaymentsHeight - priceHeight - footerGap - 52;
       const availableContentHeight = contentBottom - contentStart;
-      const maxBodyLines = Math.floor((availableContentHeight - headingHeight - 20) / bodyLineHeight);
-      context.font = `${fontSize}px Arial, sans-serif`;
+      let fontSize = 26;
+      let bodyLineHeight;
+      let headingHeight;
+      let sectionGap;
+      let sectionPadding;
+      let pageSections;
+      let contentHeight;
 
-      const pages = [[]];
-      let usedHeight = 0;
-      sections.forEach((section) => {
-        const wrappedLines = section.lines.flatMap((line) => wrapText(context, line, contentWidth - 54));
-        let lineIndex = 0;
-        let partIndex = 0;
-        do {
-          let availableLines = Math.floor(
-            (availableContentHeight - usedHeight - (pages[pages.length - 1].length ? sectionGap : 0) - headingHeight - 20) /
-            bodyLineHeight
-          );
-          if (availableLines <= 0 && pages[pages.length - 1].length) {
-            pages.push([]);
-            usedHeight = 0;
-            availableLines = maxBodyLines;
-          }
-          const lineCount = Math.min(availableLines, wrappedLines.length - lineIndex);
-          const isContinuation = partIndex > 0;
-          const title = isContinuation ? `${section.title} (VAZHDIM)` : section.title;
-          const lines = wrappedLines.slice(lineIndex, lineIndex + lineCount);
-          const layout = {
-            title,
-            wrappedLines: lines,
-            height: headingHeight + lines.length * bodyLineHeight + 20
+      do {
+        bodyLineHeight = Math.max(12, fontSize + 4);
+        headingHeight = fontSize + 22;
+        sectionGap = 6;
+        sectionPadding = 12;
+        context.font = `${fontSize}px Arial, sans-serif`;
+        pageSections = sections.map((section) => {
+          const wrappedLines = section.lines.flatMap((line) => wrapText(context, line, contentWidth - 54));
+          return {
+            title: section.title,
+            wrappedLines,
+            height: headingHeight + sectionPadding + wrappedLines.length * bodyLineHeight
           };
-          if (pages[pages.length - 1].length) usedHeight += sectionGap;
-          pages[pages.length - 1].push(layout);
-          usedHeight += layout.height;
-          lineIndex += lineCount;
-          partIndex += 1;
-          if (lineIndex < wrappedLines.length) {
-            pages.push([]);
-            usedHeight = 0;
-          }
-        } while (lineIndex < wrappedLines.length);
-      });
+        });
+        contentHeight = pageSections.reduce((total, section) => total + section.height, 0) +
+          Math.max(0, pageSections.length - 1) * sectionGap;
+        if (contentHeight > availableContentHeight && fontSize > 6) fontSize -= 1;
+        else break;
+      } while (true);
 
-      return pages.map((pageSections, pageIndex) => {
-        const canvas = document.createElement('canvas');
-        const pageContext = canvas.getContext('2d');
-        if (!pageContext) throw new Error('Nuk u krijua dot fotografia e ofertës.');
-        canvas.width = width;
-        canvas.height = height;
+      const contentScale = Math.min(1, availableContentHeight / Math.max(1, contentHeight));
+      const canvas = document.createElement('canvas');
+      const pageContext = canvas.getContext('2d');
+      if (!pageContext) throw new Error('Nuk u krijua dot fotografia e ofertës.');
+      canvas.width = width;
+      canvas.height = height;
 
         const background = pageContext.createLinearGradient(0, 0, width, height);
-        background.addColorStop(0, '#ffffff');
-        background.addColorStop(1, '#f8f7f5');
+        background.addColorStop(0, '#fffefa');
+        background.addColorStop(1, '#f6f2e9');
         pageContext.fillStyle = background;
         pageContext.fillRect(0, 0, width, height);
 
-        pageContext.fillStyle = '#a85f4b';
+        pageContext.strokeStyle = '#d7c18d';
+        pageContext.lineWidth = 2;
+        pageContext.strokeRect(34, 34, width - 68, height - 68);
+        pageContext.strokeStyle = '#eee5d2';
+        pageContext.lineWidth = 1;
+        pageContext.strokeRect(43, 43, width - 86, height - 86);
+
+        pageContext.fillStyle = '#8c6b31';
         pageContext.font = 'bold 58px Georgia, serif';
         pageContext.fillText('OFERTA', margin, 84);
-        pageContext.fillStyle = '#22222a';
+        pageContext.fillStyle = '#24272b';
         pageContext.font = 'bold 27px Arial, sans-serif';
         pageContext.fillText('Infinity Production', margin, 132);
         pageContext.font = '22px Arial, sans-serif';
@@ -789,72 +780,79 @@
         pageContext.fillText('www.infinity-production.com', margin, 202);
         pageContext.fillText('Tetovë', margin, 236);
 
-        const logoMaxWidth = 200;
-        const logoMaxHeight = 160;
+        const logoMaxWidth = 132;
+        const logoMaxHeight = 132;
         const scale = Math.min(logoMaxWidth / logo.naturalWidth, logoMaxHeight / logo.naturalHeight);
         const logoWidth = logo.naturalWidth * scale;
         const logoHeight = logo.naturalHeight * scale;
-        pageContext.drawImage(logo, width - margin - logoWidth, 30, logoWidth, logoHeight);
+        const logoX = width - margin - 144;
+        pageContext.drawImage(
+          logo,
+          logoX + (144 - logoWidth) / 2,
+          16 + (144 - logoHeight) / 2,
+          logoWidth,
+          logoHeight
+        );
 
         const rightWidth = 420;
-        pageContext.fillStyle = '#a85f4b';
+        pageContext.fillStyle = '#9b7a3d';
         pageContext.font = 'bold 21px Arial, sans-serif';
         pageContext.textAlign = 'right';
         pageContext.fillText('DATA E OFERTËS', width - margin, 194);
-        pageContext.fillStyle = '#22222a';
+        pageContext.fillStyle = '#24272b';
         pageContext.font = '22px Arial, sans-serif';
         pageContext.fillText(formatDate(new Date()), width - margin, 224);
-        pageContext.fillStyle = '#a85f4b';
+        pageContext.fillStyle = '#9b7a3d';
         pageContext.font = 'bold 21px Arial, sans-serif';
         pageContext.fillText(data.customerTitle, width - margin, 256);
-        pageContext.fillStyle = '#22222a';
+        pageContext.fillStyle = '#24272b';
         pageContext.font = '20px Arial, sans-serif';
         const customerName = data.customerName || '____________________________';
         wrapText(pageContext, customerName, rightWidth).slice(0, 2).forEach((line, index) => {
           pageContext.fillText(line, width - margin, 282 + index * 25);
         });
         pageContext.textAlign = 'left';
-        pageContext.fillStyle = '#c7836f';
-        pageContext.fillRect(margin, contentStart - 8, contentWidth, 3);
+        pageContext.fillStyle = '#c6a45e';
+        pageContext.fillRect(margin, contentStart - 8, contentWidth, 4);
 
-        let y = contentStart;
+        pageContext.save();
+        pageContext.translate(margin + (contentWidth * (1 - contentScale)) / 2, contentStart);
+        pageContext.scale(contentScale, contentScale);
+        let y = 0;
         pageSections.forEach((section) => {
-          pageContext.fillStyle = '#f4f1ef';
+          pageContext.fillStyle = '#fffdf8';
           pageContext.beginPath();
-          pageContext.roundRect(margin, y, contentWidth, section.height, 14);
+          pageContext.roundRect(0, y, contentWidth, section.height, 14);
           pageContext.fill();
-          pageContext.strokeStyle = '#e4dad6';
+          pageContext.strokeStyle = '#e6dcc8';
           pageContext.lineWidth = 1;
           pageContext.stroke();
-          pageContext.fillStyle = '#a85f4b';
+          pageContext.fillStyle = '#c6a45e';
+          pageContext.fillRect(0, y + 10, 5, section.height - 20);
+          pageContext.fillStyle = '#8c6b31';
           pageContext.font = `bold ${fontSize + 2}px Arial, sans-serif`;
-          pageContext.fillText(section.title, margin + 22, y + fontSize + 9);
-          pageContext.strokeStyle = '#d8cbc5';
-          pageContext.lineWidth = 2;
-          pageContext.beginPath();
-          pageContext.moveTo(margin + 22, y + fontSize + 25);
-          pageContext.lineTo(margin + contentWidth - 22, y + fontSize + 25);
-          pageContext.stroke();
-          pageContext.fillStyle = '#22222a';
+          pageContext.fillText(section.title, 20, y + fontSize + 8);
+          pageContext.fillStyle = '#303137';
           pageContext.font = `${fontSize}px Arial, sans-serif`;
           section.wrappedLines.forEach((line, index) => {
-            pageContext.fillText(line, margin + 24, y + fontSize + 58 + index * bodyLineHeight);
+            pageContext.fillText(line, 22, y + headingHeight + sectionPadding - 2 + index * bodyLineHeight);
           });
           y += section.height + sectionGap;
         });
+        pageContext.restore();
 
-        if (pageIndex === pages.length - 1) {
           const priceY = height - signatureAndPaymentsHeight - priceHeight - 42;
-          pageContext.fillStyle = '#f4f1ef';
+          pageContext.fillStyle = '#f4efe3';
           pageContext.beginPath();
           pageContext.roundRect(margin, priceY, contentWidth, priceHeight, 14);
           pageContext.fill();
-          pageContext.strokeStyle = '#e4dad6';
+          pageContext.strokeStyle = '#c6a45e';
+          pageContext.lineWidth = 2;
           pageContext.stroke();
-          pageContext.fillStyle = '#a85f4b';
+          pageContext.fillStyle = '#8c6b31';
           pageContext.font = 'bold 27px Arial, sans-serif';
           pageContext.fillText('ÇMIMI I PËRGJITHSHËM', margin + 24, priceY + 40);
-          pageContext.fillStyle = '#22222a';
+          pageContext.fillStyle = '#24272b';
           pageContext.font = '24px Arial, sans-serif';
           pageContext.fillText(`Çmimi i përgjithshëm: ${formatEuro(data.totalPrice)}`, margin + 24, priceY + 78);
           if (data.hasDiscount) {
@@ -867,18 +865,18 @@
           const columnWidth = (contentWidth - gap) / 2;
           const paymentX = margin + columnWidth + gap;
           const columnHeight = 140;
-          pageContext.fillStyle = '#f4f1ef';
+          pageContext.fillStyle = '#fffdf8';
           pageContext.beginPath();
           pageContext.roundRect(margin, columnsY, columnWidth, columnHeight, 14);
           pageContext.roundRect(paymentX, columnsY, columnWidth, columnHeight, 14);
           pageContext.fill();
-          pageContext.strokeStyle = '#e4dad6';
+          pageContext.strokeStyle = '#e6dcc8';
           pageContext.stroke();
 
-          pageContext.fillStyle = '#a85f4b';
+          pageContext.fillStyle = '#8c6b31';
           pageContext.font = 'bold 24px Arial, sans-serif';
           pageContext.fillText('NËNSHKRIMET', margin + 22, columnsY + 34);
-          pageContext.fillStyle = '#22222a';
+          pageContext.fillStyle = '#303137';
           pageContext.font = '20px Arial, sans-serif';
           pageContext.fillText('Nënshkrimi nga: Jeton Elezi', margin + 22, columnsY + 66);
           pageContext.fillText('Nënshkrimi i klientit', margin + 22, columnsY + 112);
@@ -890,10 +888,10 @@
           pageContext.lineTo(margin + columnWidth - 22, columnsY + 128);
           pageContext.stroke();
 
-          pageContext.fillStyle = '#a85f4b';
+          pageContext.fillStyle = '#8c6b31';
           pageContext.font = 'bold 24px Arial, sans-serif';
           pageContext.fillText('PAGESAT', paymentX + 22, columnsY + 34);
-          pageContext.fillStyle = '#22222a';
+          pageContext.fillStyle = '#303137';
           pageContext.font = '20px Arial, sans-serif';
           pageContext.fillText('Para-pagesa: ____________________ €', paymentX + 22, columnsY + 76);
           pageContext.fillText('Pagesa e mbetur: ________________ €', paymentX + 22, columnsY + 120);
@@ -905,14 +903,7 @@
           gratitudeLines.forEach((line, index) => {
             pageContext.fillText(line, width / 2, height - 50 - (gratitudeLines.length - 1 - index) * 28);
           });
-        } else {
-          pageContext.fillStyle = '#55545b';
-          pageContext.font = '18px Arial, sans-serif';
-          pageContext.textAlign = 'center';
-          pageContext.fillText('Vazhdon në faqen tjetër', width / 2, height - 46);
-        }
-        return canvas;
-      });
+      return [canvas];
     }
 
     function loadLogo() {
@@ -955,7 +946,7 @@
         document.getElementById('preview-placeholder').hidden = true;
         downloadButton.disabled = false;
         printButton.disabled = false;
-        status.textContent = `Oferta u përgatit në ${pages.length} faqe A4. Kontrolloni pamjen dhe shkarkojeni ose ruajeni si PDF.`;
+        status.textContent = 'Oferta u përgatit në një faqe A4. Kontrolloni pamjen dhe shkarkojeni ose ruajeni si PDF.';
         document.querySelector('.preview-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) {
         console.error('Përgatitja e ofertës dështoi:', error);
