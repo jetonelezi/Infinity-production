@@ -249,6 +249,8 @@
               <div class="field full"><label for="kanagjegj-camera-models">Cilat kamera / pajisje</label><textarea id="kanagjegj-camera-models" placeholder="Shkruani pajisjet e planifikuara" disabled></textarea></div>
             </div>
           </article>
+          <div data-added-event-list></div>
+          <button class="action add-event-button" type="button" data-add-event>+ Shto event tjetër</button>
         </section>
 
         <section class="form-section" data-offer-panel="syneti" hidden>
@@ -475,7 +477,10 @@
         const panel = button.closest('[data-offer-panel]');
         const list = panel.querySelector('[data-added-event-list]');
         const card = document.getElementById('extra-event-template').content.firstElementChild.cloneNode(true);
-        const eventNumber = list.children.length + 2;
+        const existingEventCount = panel.dataset.offerPanel === 'dasme'
+          ? panel.querySelectorAll('[data-event-card] [data-event-toggle]:checked').length
+          : 1;
+        const eventNumber = existingEventCount + list.children.length + 1;
         const heading = card.querySelector('[data-added-event-heading]');
         const titleInput = card.querySelector('[data-extra-field="title"]');
         heading.textContent = `Eventi ${eventNumber}`;
@@ -649,24 +654,25 @@
                 guestCount: '',
                 order: 0
               };
-      const additionalEvents = type === 'dasme'
-        ? []
-        : Array.from(document.querySelectorAll(`[data-offer-panel="${type}"] [data-added-event]`))
-          .map((card, index) => {
-            const field = (name) => card.querySelector(`[data-extra-field="${name}"]`).value.trim();
-            return {
-              title: (field('title') || `EVENTI ${index + 2}`).toUpperCase(),
-              date: field('date'),
-              time: field('time'),
-              location: field('location'),
-              cameras: field('cameras'),
-              people: field('people'),
-              cameraModels: field('cameraModels'),
-              guestCount: '',
-              order: index + 1
-            };
-          });
-      const events = (type === 'dasme' ? weddingEvents : [singleEvent, ...additionalEvents]).sort((first, second) => {
+      const additionalEventOrder = type === 'dasme' ? weddingEvents.length : 1;
+      const additionalEvents = Array.from(document.querySelectorAll(`[data-offer-panel="${type}"] [data-added-event]`))
+        .map((card, index) => {
+          const field = (name) => card.querySelector(`[data-extra-field="${name}"]`).value.trim();
+          return {
+            title: (field('title') || `EVENTI ${additionalEventOrder + index + 1}`).toUpperCase(),
+            date: field('date'),
+            time: field('time'),
+            location: field('location'),
+            cameras: field('cameras'),
+            people: field('people'),
+            cameraModels: field('cameraModels'),
+            guestCount: '',
+            order: additionalEventOrder + index
+          };
+        });
+      const events = (type === 'dasme'
+        ? [...weddingEvents, ...additionalEvents]
+        : [singleEvent, ...additionalEvents]).sort((first, second) => {
         if (!first.date && !second.date) return first.order - second.order;
         if (!first.date) return 1;
         if (!second.date) return -1;
