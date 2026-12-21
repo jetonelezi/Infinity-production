@@ -190,16 +190,9 @@
         .agenda-event-time { color: #9a761d; font-weight: 700; }
         .agenda-event p { margin-top: 4px; color: #666; font-size: 0.88rem; }
         .agenda-event-status { color: #777 !important; font-weight: 600; }
-        .invitation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-        .invitation-checkboxes { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 14px; }
-        .invitation-checkboxes label { display: flex; align-items: center; gap: 7px; border: 1px solid #ddd; border-radius: 7px; padding: 9px 12px; cursor: pointer; }
-        .invitation-toggle-fields { display: none; margin-bottom: 12px; }
-        .invitation-preview { width: 100%; min-height: 520px; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
-        .invitation-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-        .invitation-actions button { width: auto; }
 
         /* Ndarjet e fshehura fillimisht */
-        #app-screen, #view-section, #invitation-section, #agenda-section, #add-section, #staff-section, #settings-section, #finance-section, #parat-section, #past-event-section { display: none; }
+        #app-screen, #view-section, #agenda-section, #add-section, #staff-section, #settings-section, #finance-section, #parat-section, #past-event-section { display: none; }
 
         footer { text-align: center; padding: 20px; margin-top: 40px; color: #888; font-size: 0.9rem; }
         footer a { color: #d4af37; text-decoration: none; }
@@ -242,7 +235,6 @@
             <nav>
                 <ul>
                     <li><a id="nav-view" onclick="ndryshoFaqen('view')" class="active">Shiko Terminet</a></li>
-                    <li class="admin-nav"><a id="nav-invitation" onclick="ndryshoFaqen('invitation')">Gjeneratori i Ftesave</a></li>
                     <li><a id="nav-agenda" onclick="ndryshoFaqen('agenda')">AGJENDA</a></li>
                     <li class="admin-nav"><a id="nav-add" onclick="ndryshoFaqen('add')">Shto Termin</a></li>
                     <li class="admin-nav"><a id="nav-staff" onclick="ndryshoFaqen('staff')">Puntorët</a></li>
@@ -291,98 +283,6 @@
             <div id="view-section" class="card">
                 <h2>Lista e Termineve</h2>
                 <div id="termin-list" class="termin-list"></div>
-            </div>
-
-            <div id="invitation-section" class="card">
-                <h2>Gjeneratori i Ftesave për Dasma</h2>
-                <p style="color:#666; margin:-8px 0 18px;">Plotësoni të dhënat e dasmës, shikoni paraprakisht faqen dhe publikoni skedarin HTML në GitHub.</p>
-                <form id="invitation-form">
-                    <div class="invitation-grid">
-                        <div class="form-group"><label for="inv-groom">Emri i dhëndrit</label><input id="inv-groom" required></div>
-                        <div class="form-group"><label for="inv-bride">Emri i nuses</label><input id="inv-bride" required></div>
-                        <div class="form-group"><label for="inv-hero-image">Fotoja kryesore (URL)</label><input id="inv-hero-image" type="url" placeholder="https://..."></div>
-                    </div>
-
-                    <h3 style="margin:8px 0 10px;">Aktivitetet e dasmës</h3>
-                    <div class="invitation-checkboxes">
-                        <label><input type="checkbox" id="inv-have-evening" onchange="toggleInvitationFields('evening')"> Natë Dhandrie</label>
-                        <label><input type="checkbox" id="inv-have-bride" onchange="toggleInvitationFields('bride')"> Marrje nuseje</label>
-                        <label><input type="checkbox" id="inv-have-kanagjegj" onchange="toggleInvitationFields('kanagjegj')"> Kanagjegj</label>
-                        <label style="background:#fffaf0;border-color:#d4af37;">Banket — i detyrueshëm</label>
-                    </div>
-
-                    <div id="inv-evening-fields" class="invitation-toggle-fields">
-                        <h3>Nata e Dhandrisë</h3>
-                        <div class="invitation-grid">
-                            <div class="form-group"><label for="inv-evening-date">Data dhe ora</label><input id="inv-evening-date" type="datetime-local"></div>
-                            <div class="form-group"><label for="inv-evening-location">Lokacioni</label><input id="inv-evening-location"></div>
-                        </div>
-                    </div>
-                    <div id="inv-bride-fields" class="invitation-toggle-fields">
-                        <h3>Marrja e Nuses</h3>
-                        <div class="invitation-grid">
-                            <div class="form-group"><label for="inv-bride-date">Data dhe ora</label><input id="inv-bride-date" type="datetime-local"></div>
-                            <div class="form-group"><label for="inv-bride-location">Lokacioni</label><input id="inv-bride-location"></div>
-                        </div>
-                    </div>
-                    <div id="inv-kanagjegj-fields" class="invitation-toggle-fields">
-                        <h3>Kanagjegj</h3>
-                        <div class="invitation-grid">
-                            <div class="form-group"><label for="inv-kanagjegj-date">Data dhe ora</label><input id="inv-kanagjegj-date" type="datetime-local"></div>
-                            <div class="form-group"><label for="inv-kanagjegj-location">Lokacioni</label><input id="inv-kanagjegj-location"></div>
-                        </div>
-                    </div>
-                    <div id="inv-banquet-fields" class="invitation-toggle-fields" style="display:block;">
-                        <h3>Banketi</h3>
-                        <div class="invitation-grid">
-                            <div class="form-group"><label for="inv-banquet-date">Data dhe ora</label><input id="inv-banquet-date" type="datetime-local" required></div>
-                            <div class="form-group"><label for="inv-banquet-location">Lokacioni</label><input id="inv-banquet-location" required></div>
-                        </div>
-                    </div>
-
-                    <h3 style="margin:18px 0 10px;">GitHub Pages</h3>
-                    <div class="invitation-grid">
-                        <div class="form-group">
-                            <label for="inv-github-owner">Owner — emri i llogarisë/organizates GitHub</label>
-                            <input id="inv-github-owner" placeholder="P.sh. InfinityProduction">
-                            <small style="color:#777;">Nga URL-ja: github.com/<strong>OWNER</strong>/repository</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="inv-github-repo">Repository — emri i projektit GitHub</label>
-                            <input id="inv-github-repo" placeholder="P.sh. invitations">
-                            <small style="color:#777;">Nga URL-ja: github.com/OWNER/<strong>REPOSITORY</strong></small>
-                        </div>
-                        <div class="form-group">
-                            <label for="inv-github-branch">Dega</label>
-                            <input id="inv-github-branch" value="main">
-                            <small style="color:#777;">Zakonisht është <strong>main</strong>. Shikohet te repository-i në GitHub.</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="inv-github-folder">Folderi ku ruhen ftesat</label>
-                            <input id="inv-github-folder" value="invitations">
-                            <small style="color:#777;">Krijohet automatikisht në repository. P.sh. <strong>invitations/gezim-blerta.html</strong></small>
-                        </div>
-                        <div class="form-group">
-                            <label for="inv-github-token">GitHub Token</label>
-                            <input id="inv-github-token" type="password" autocomplete="off" placeholder="github_pat_...">
-                            <small style="color:#777;">Mjet identifikimi që i jep programit leje të ngarkojë skedarë.</small>
-                        </div>
-                    </div>
-                    <div style="background:#fff7dc;border-left:4px solid #d4af37;padding:12px;border-radius:6px;margin:10px 0;">
-                        <p style="font-size:.82rem;color:#666;margin:0;"><strong>Si krijohet Token-i:</strong> GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Zgjidhni vetëm këtë repository dhe lejen <strong>Contents: Read and write</strong>.</p>
-                        <p style="font-size:.82rem;color:#666;margin:8px 0 0;"><strong>Siguria:</strong> Mos e futni tokenin në një faqe publike që të tjerët mund ta përdorin. Tokeni ruhet vetëm në kujtesën e kësaj hapjeje, ndërsa Owner, Repository, Dega dhe Folderi ruhen vetëm në shfletuesin lokal.</p>
-                    </div>
-                    <button type="submit" class="btn-primary">Krijo dhe shiko ftesën</button>
-                </form>
-                <div id="invitation-result" style="display:none;">
-                    <h3 style="margin-top:24px;">Paraqitja e ftesës</h3>
-                    <iframe id="invitation-preview" class="invitation-preview" title="Paraqitja e ftesës"></iframe>
-                    <div class="invitation-actions">
-                        <button type="button" class="btn-secondary" onclick="shkarkoFtesen()">Shkarko HTML</button>
-                        <button type="button" class="btn-secondary" onclick="publikoFtesenNeGitHub()">Publiko në GitHub</button>
-                    </div>
-                    <p id="invitation-publish-status" style="margin-top:10px;"></p>
-                </div>
             </div>
 
             <div id="agenda-section" class="card">
@@ -640,8 +540,6 @@
         let financeFiltersInitialized = false;
         let agendaMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
         let agendaSelectedDate = dataSotme();
-        let generatedInvitationHtml = '';
-        let generatedInvitationFilename = '';
 
         function handleEnter(e) { if (e.key === 'Enter') kontrolloHyrjen(); }
 
@@ -712,15 +610,13 @@
             ndryshoFaqen(faqja);
             lexoNgaFirebase();
             if (currentRole === 'admin') lexoPuntoret();
-            if (currentRole === 'admin') lexonKonfiguriminGithub();
         }
 
         function dil() { location.reload(); }
 
         function ndryshoFaqen(faqja) {
-            if (currentRole !== 'admin' && ['add', 'invitation', 'staff', 'settings', 'finance', 'parat', 'past-event'].includes(faqja)) return;
+            if (currentRole !== 'admin' && ['add', 'staff', 'settings', 'finance', 'parat', 'past-event'].includes(faqja)) return;
             document.getElementById('view-section').style.display = (faqja === 'view' ? 'block' : 'none');
-            document.getElementById('invitation-section').style.display = (faqja === 'invitation' ? 'block' : 'none');
             document.getElementById('agenda-section').style.display = (faqja === 'agenda' ? 'block' : 'none');
             document.getElementById('add-section').style.display = (faqja === 'add' ? 'block' : 'none');
             document.getElementById('staff-section').style.display = (faqja === 'staff' ? 'block' : 'none');
@@ -729,7 +625,6 @@
             document.getElementById('parat-section').style.display = (faqja === 'parat' ? 'block' : 'none');
             document.getElementById('past-event-section').style.display = (faqja === 'past-event' ? 'block' : 'none');
             document.getElementById('nav-view').className = (faqja === 'view' ? 'active' : '');
-            document.getElementById('nav-invitation').className = (faqja === 'invitation' ? 'active' : '');
             document.getElementById('nav-agenda').className = (faqja === 'agenda' ? 'active' : '');
             document.getElementById('nav-add').className = (faqja === 'add' ? 'active' : '');
             document.getElementById('nav-staff').className = (faqja === 'staff' ? 'active' : '');
@@ -1430,268 +1325,6 @@
         window.setInterval(() => {
             if (currentRole === 'admin') shfaqTerminet();
         }, 60000);
-
-        window.toggleInvitationFields = (name) => {
-            const checkbox = document.getElementById(`inv-have-${name}`);
-            const fields = document.getElementById(`inv-${name}-fields`);
-            if (!checkbox || !fields) return;
-            fields.style.display = checkbox.checked ? 'block' : 'none';
-            fields.querySelectorAll('input').forEach(input => {
-                input.required = checkbox.checked;
-            });
-        };
-
-        function sanitizeInvitationFilename(value) {
-            return String(value || '')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '') || 'ftese-dasme';
-        }
-
-        function formatoDataFtesa(value) {
-            if (!value) return '';
-            const date = new Date(value);
-            if (Number.isNaN(date.getTime())) return escapeHtml(value);
-            return new Intl.DateTimeFormat('sq-AL', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            }).format(date);
-        }
-
-        function kartaFtesa(title, dateValue, location) {
-            if (!dateValue) return '';
-            return `
-                <article class="event-card">
-                    <h3>${escapeHtml(title)}</h3>
-                    <p>📅 ${escapeHtml(formatoDataFtesa(dateValue))}</p>
-                    ${location ? `<p>📍 ${escapeHtml(location)}</p>` : ''}
-                </article>
-            `;
-        }
-
-        function krijoHtmlFtesa(data) {
-            const cards = [
-                kartaFtesa('Nata e Dhandrisë', data.eveningDate, data.eveningLocation),
-                kartaFtesa('Marrja e Nuses', data.brideDate, data.brideLocation),
-                kartaFtesa('Kanagjegj', data.kanagjegjDate, data.kanagjegjLocation),
-                kartaFtesa('Banketi', data.banquetDate, data.banquetLocation)
-            ].filter(Boolean).join('');
-            const rawHeroImage = data.heroImage || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=85';
-            const heroImage = /^https?:\/\//i.test(rawHeroImage)
-                ? rawHeroImage.replace(/['"\\]/g, '')
-                : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=85';
-
-            return `<!DOCTYPE html>
-<html lang="sq">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Martesa - ${escapeHtml(data.groom)} &amp; ${escapeHtml(data.bride)}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:ital@0;1&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
-    <style>
-        :root { --gold:#b39155; --ink:#29352e; --cream:#f7f4ed; --muted:#68736a; }
-        * { box-sizing:border-box; }
-        html { scroll-behavior:smooth; }
-        body { margin:0; background:var(--cream); color:var(--ink); font:16px/1.7 Poppins, sans-serif; }
-        h1,h2,h3 { font-family:'Playfair Display',serif; }
-        .hero {
-            min-height:100vh; display:grid; place-items:center; text-align:center; color:white;
-            padding:70px 20px;
-            background:linear-gradient(rgba(20,30,24,.42),rgba(20,30,24,.42)), url('${heroImage}') center/cover;
-        }
-        .hero-content { width:min(700px,100%); padding:clamp(35px,7vw,70px); border:1px solid rgba(255,255,255,.7); background:rgba(35,43,38,.72); }
-        .hero-content h1 { margin:0; font:600 clamp(3.2rem,10vw,6.5rem)/1 Dancing Script,cursive; }
-        .hero-content p { letter-spacing:.12em; text-transform:uppercase; }
-        #countdown { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:24px; }
-        .time-box { min-width:72px; padding:10px; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.12); }
-        .time-box span { display:block; font-size:1.5rem; font-weight:700; }
-        .section { max-width:1000px; margin:auto; padding:90px 20px; text-align:center; }
-        .event-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; margin-top:38px; }
-        .event-card { padding:28px 20px; border-radius:10px; background:white; box-shadow:0 15px 35px rgba(0,0,0,.07); border-top:4px solid var(--gold); }
-        footer { padding:30px; background:#222; color:#aaa; text-align:center; }
-        footer a { color:var(--gold); text-decoration:none; }
-        @media(max-width:600px){ .hero{min-height:720px}.hero-content h1{font-size:3.2rem}.time-box{min-width:64px}}
-    </style>
-</head>
-<body>
-    <header class="hero">
-        <div class="hero-content">
-            <h1>${escapeHtml(data.groom)} &amp; ${escapeHtml(data.bride)}</h1>
-            <p>Po martohemi!</p>
-            <div id="countdown"></div>
-        </div>
-    </header>
-    <section class="section" id="detajet">
-        <h2>Ditët e Eventit</h2>
-        <p style="color:var(--muted);">Mezi presim t'ju shohim të gjithëve</p>
-        <div class="event-grid">${cards}</div>
-    </section>
-    <footer>
-        <p>Krijuar nga Infinity Production</p>
-        <p><a href="https://infinity-production.com">www.infinity-production.com</a></p>
-    </footer>
-    <script>
-        const eventDate = new Date(${JSON.stringify(data.banquetDate)}).getTime();
-        function updateCountdown() {
-            const distance = eventDate - Date.now();
-            const countdown = document.getElementById('countdown');
-            if (!countdown) return;
-            if (distance < 0) {
-                countdown.innerHTML = 'SOT ËSHTË DITA E MADHE!';
-                return;
-            }
-            const day = 1000 * 60 * 60 * 24;
-            const hour = 1000 * 60 * 60;
-            const minute = 1000 * 60;
-            const days = Math.floor(distance / day);
-            const hours = Math.floor((distance % day) / hour);
-            const minutes = Math.floor((distance % hour) / minute);
-            const seconds = Math.floor((distance % minute) / 1000);
-            countdown.innerHTML =
-                '<div class=\"time-box\"><span>' + days + '</span>Ditë</div>' +
-                '<div class=\"time-box\"><span>' + hours + '</span>Orë</div>' +
-                '<div class=\"time-box\"><span>' + minutes + '</span>Minuta</div>' +
-                '<div class=\"time-box\"><span>' + seconds + '</span>Sekonda</div>';
-        }
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
-    <\/script>
-</body>
-</html>`;
-        }
-
-        function lexonKonfiguriminGithub() {
-            ['owner', 'repo', 'branch', 'folder'].forEach(field => {
-                const saved = localStorage.getItem(`invitation-github-${field}`);
-                if (saved) document.getElementById(`inv-github-${field}`).value = saved;
-            });
-        }
-
-        function ruajKonfiguriminGithub() {
-            ['owner', 'repo', 'branch', 'folder'].forEach(field => {
-                localStorage.setItem(`invitation-github-${field}`, document.getElementById(`inv-github-${field}`).value.trim());
-            });
-        }
-
-        function utf8ToBase64(value) {
-            const bytes = new TextEncoder().encode(value);
-            let binary = '';
-            bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-            return btoa(binary);
-        }
-
-        window.shkarkoFtesen = () => {
-            if (!generatedInvitationHtml || !generatedInvitationFilename) return;
-            const blob = new Blob([generatedInvitationHtml], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = generatedInvitationFilename;
-            link.click();
-            URL.revokeObjectURL(url);
-        };
-
-        window.publikoFtesenNeGitHub = async () => {
-            const owner = document.getElementById('inv-github-owner').value.trim();
-            const repo = document.getElementById('inv-github-repo').value.trim();
-            const branch = document.getElementById('inv-github-branch').value.trim() || 'main';
-            const folder = document.getElementById('inv-github-folder').value.trim().replace(/^\/+|\/+$/g, '');
-            const token = document.getElementById('inv-github-token').value.trim();
-            const status = document.getElementById('invitation-publish-status');
-
-            if (!owner || !repo || !token) {
-                status.textContent = 'Plotësoni Owner, Repository dhe GitHub Token.';
-                status.style.color = '#c0392b';
-                return;
-            }
-            if (!generatedInvitationHtml || !generatedInvitationFilename) {
-                status.textContent = 'Së pari krijoni ftesën.';
-                status.style.color = '#c0392b';
-                return;
-            }
-
-            ruajKonfiguriminGithub();
-            const path = folder ? `${folder}/${generatedInvitationFilename}` : generatedInvitationFilename;
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
-            status.textContent = 'Po publikohet në GitHub...';
-            status.style.color = '#555';
-
-            try {
-                let sha;
-                const existing = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
-                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
-                });
-                if (existing.ok) {
-                    const existingJson = await existing.json();
-                    sha = existingJson.sha;
-                } else if (existing.status !== 404) {
-                    throw new Error(`Kontrolli i skedarit dështoi (${existing.status}).`);
-                }
-
-                const body = {
-                    message: `Shto ftesën ${generatedInvitationFilename}`,
-                    content: utf8ToBase64(generatedInvitationHtml),
-                    branch
-                };
-                if (sha) body.sha = sha;
-
-                const response = await fetch(apiUrl, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(body)
-                });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.message || `Publikimi dështoi (${response.status}).`);
-
-                status.innerHTML = `Ftesa u publikua në GitHub. <a href="${escapeHtml(result.content.html_url)}" target="_blank" rel="noopener noreferrer">Shiko skedarin</a>`;
-                status.style.color = '#218c54';
-            } catch (error) {
-                console.error('Gabim gjatë publikimit të ftesës:', error);
-                status.textContent = error.message || 'Publikimi në GitHub dështoi.';
-                status.style.color = '#c0392b';
-            }
-        };
-
-        document.getElementById('invitation-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const groom = document.getElementById('inv-groom').value.trim();
-            const bride = document.getElementById('inv-bride').value.trim();
-            const banquetDate = document.getElementById('inv-banquet-date').value;
-            if (!groom || !bride || !banquetDate) {
-                alert('Plotësoni emrin e dhëndrit, emrin e nuses dhe datën/orën e banketit.');
-                return;
-            }
-            const data = {
-                groom,
-                bride,
-                heroImage: document.getElementById('inv-hero-image').value.trim(),
-                eveningDate: document.getElementById('inv-have-evening').checked ? document.getElementById('inv-evening-date').value : '',
-                eveningLocation: document.getElementById('inv-evening-location').value.trim(),
-                brideDate: document.getElementById('inv-have-bride').checked ? document.getElementById('inv-bride-date').value : '',
-                brideLocation: document.getElementById('inv-bride-location').value.trim(),
-                kanagjegjDate: document.getElementById('inv-have-kanagjegj').checked ? document.getElementById('inv-kanagjegj-date').value : '',
-                kanagjegjLocation: document.getElementById('inv-kanagjegj-location').value.trim(),
-                banquetDate,
-                banquetLocation: document.getElementById('inv-banquet-location').value.trim()
-            };
-            generatedInvitationHtml = krijoHtmlFtesa(data);
-            generatedInvitationFilename = `${sanitizeInvitationFilename(groom)}-${sanitizeInvitationFilename(bride)}.html`;
-            const previewUrl = URL.createObjectURL(new Blob([generatedInvitationHtml], { type: 'text/html;charset=utf-8' }));
-            document.getElementById('invitation-preview').src = previewUrl;
-            document.getElementById('invitation-result').style.display = 'block';
-            document.getElementById('invitation-publish-status').textContent = '';
-            lexonKonfiguriminGithub();
-            ruajKonfiguriminGithub();
-        });
 
         document.getElementById('past-event-form').addEventListener('submit', async (e) => {
             e.preventDefault();
