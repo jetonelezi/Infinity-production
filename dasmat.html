@@ -342,13 +342,36 @@
 
                     <h3 style="margin:18px 0 10px;">GitHub Pages</h3>
                     <div class="invitation-grid">
-                        <div class="form-group"><label for="inv-github-owner">Owner</label><input id="inv-github-owner" placeholder="P.sh. InfinityProduction"></div>
-                        <div class="form-group"><label for="inv-github-repo">Repository</label><input id="inv-github-repo" placeholder="P.sh. invitations"></div>
-                        <div class="form-group"><label for="inv-github-branch">Dega</label><input id="inv-github-branch" value="main"></div>
-                        <div class="form-group"><label for="inv-github-folder">Folderi</label><input id="inv-github-folder" value="invitations"></div>
-                        <div class="form-group"><label for="inv-github-token">GitHub Token</label><input id="inv-github-token" type="password" autocomplete="off" placeholder="Fine-grained personal access token"></div>
+                        <div class="form-group">
+                            <label for="inv-github-owner">Owner — emri i llogarisë/organizates GitHub</label>
+                            <input id="inv-github-owner" placeholder="P.sh. InfinityProduction">
+                            <small style="color:#777;">Nga URL-ja: github.com/<strong>OWNER</strong>/repository</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="inv-github-repo">Repository — emri i projektit GitHub</label>
+                            <input id="inv-github-repo" placeholder="P.sh. invitations">
+                            <small style="color:#777;">Nga URL-ja: github.com/OWNER/<strong>REPOSITORY</strong></small>
+                        </div>
+                        <div class="form-group">
+                            <label for="inv-github-branch">Dega</label>
+                            <input id="inv-github-branch" value="main">
+                            <small style="color:#777;">Zakonisht është <strong>main</strong>. Shikohet te repository-i në GitHub.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="inv-github-folder">Folderi ku ruhen ftesat</label>
+                            <input id="inv-github-folder" value="invitations">
+                            <small style="color:#777;">Krijohet automatikisht në repository. P.sh. <strong>invitations/gezim-blerta.html</strong></small>
+                        </div>
+                        <div class="form-group">
+                            <label for="inv-github-token">GitHub Token</label>
+                            <input id="inv-github-token" type="password" autocomplete="off" placeholder="github_pat_...">
+                            <small style="color:#777;">Mjet identifikimi që i jep programit leje të ngarkojë skedarë.</small>
+                        </div>
                     </div>
-                    <p style="color:#777;font-size:.82rem;">Tokeni nuk ruhet në Firebase apo në file. Për siguri, përdorni një token që ka leje vetëm për këtë repository.</p>
+                    <div style="background:#fff7dc;border-left:4px solid #d4af37;padding:12px;border-radius:6px;margin:10px 0;">
+                        <p style="font-size:.82rem;color:#666;margin:0;"><strong>Si krijohet Token-i:</strong> GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Zgjidhni vetëm këtë repository dhe lejen <strong>Contents: Read and write</strong>.</p>
+                        <p style="font-size:.82rem;color:#666;margin:8px 0 0;"><strong>Siguria:</strong> Mos e futni tokenin në një faqe publike që të tjerët mund ta përdorin. Tokeni ruhet vetëm në kujtesën e kësaj hapjeje, ndërsa Owner, Repository, Dega dhe Folderi ruhen vetëm në shfletuesin lokal.</p>
+                    </div>
                     <button type="submit" class="btn-primary">Krijo dhe shiko ftesën</button>
                 </form>
                 <div id="invitation-result" style="display:none;">
