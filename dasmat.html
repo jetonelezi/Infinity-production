@@ -154,6 +154,27 @@
         .month-total { background: #fafafa; border: 1px solid #eee; border-radius: 7px; padding: 10px; }
         .month-total span { display: block; color: #777; font-size: 0.8rem; }
         .month-total strong { color: #1a1a1a; }
+        .client-profit-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 24px; }
+        .client-profit-item { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(110px, auto)); gap: 12px; align-items: center; border: 1px solid #eee; border-left: 4px solid #d4af37; border-radius: 8px; padding: 14px; }
+        .client-profit-item p { color: #777; font-size: 0.82rem; margin-top: 4px; }
+        .client-profit-value span { display: block; color: #777; font-size: 0.75rem; }
+        .client-profit-value strong { color: #218c54; white-space: nowrap; }
+        .client-profit-value.expense strong { color: #c0392b; }
+        .client-profit-value.net strong { color: #1a1a1a; font-size: 1.05rem; }
+        .future-profit-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0 24px; }
+        .future-profit-card { background: #1a1a1a; color: #fff; border-radius: 9px; padding: 16px; }
+        .future-profit-card span { display: block; color: #d4af37; font-size: .78rem; margin-bottom: 7px; }
+        .future-profit-card strong { font-size: 1.35rem; }
+        .worker-finance-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0 24px; }
+        .worker-finance-list { display: flex; flex-direction: column; gap: 10px; }
+        .worker-finance-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid #eee; border-left: 4px solid #d4af37; border-radius: 8px; padding: 14px; }
+        .worker-finance-item p { color: #777; font-size: .82rem; margin-top: 4px; }
+        .worker-finance-item strong { color: #218c54; white-space: nowrap; }
+        .worker-finance-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+        .worker-finance-tabs button { border: 1px solid #ddd; background: #f7f7f7; color: #555; padding: 11px; border-radius: 7px; cursor: pointer; font-weight: 600; }
+        .worker-finance-tabs button.active { background: #1a1a1a; color: #d4af37; border-color: #1a1a1a; }
+        .worker-finance-panel { display: none; }
+        .worker-finance-panel.active { display: block; }
         .staff-payment-report { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 24px; }
         .staff-payment-report details { border: 1px solid #e6e6e6; border-radius: 8px; background: #fff; }
         .staff-payment-report summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 12px; padding: 14px; cursor: pointer; }
@@ -192,7 +213,8 @@
         .agenda-event-status { color: #777 !important; font-weight: 600; }
 
         /* Ndarjet e fshehura fillimisht */
-        #app-screen, #view-section, #agenda-section, #add-section, #staff-section, #settings-section, #finance-section, #parat-section, #past-event-section { display: none; }
+        #app-screen, #view-section, #agenda-section, #add-section, #staff-section, #settings-section, #finance-section, #fitim-section, #worker-finance-section, #parat-section, #past-event-section { display: none; }
+        .worker-nav { display: none; }
 
         footer { text-align: center; padding: 20px; margin-top: 40px; color: #888; font-size: 0.9rem; }
         footer a { color: #d4af37; text-decoration: none; }
@@ -200,6 +222,9 @@
         @media (max-width: 700px) {
             .termin-item { flex-direction: column; }
             .admin-actions { margin: 15px 0 0; width: 100%; min-width: 0; }
+            .client-profit-item { grid-template-columns: 1fr 1fr; }
+            .client-profit-item > div:first-child { grid-column: 1 / -1; }
+            .worker-finance-item { grid-template-columns: 1fr; }
             .staff-whatsapp-list { display: grid; grid-template-columns: 1fr; }
             .agenda-day { min-height: 58px; padding: 6px; font-size: 0.85rem; }
             .agenda-event-count { font-size: 0.65rem; }
@@ -236,10 +261,12 @@
                 <ul>
                     <li><a id="nav-view" onclick="ndryshoFaqen('view')" class="active">Shiko Terminet</a></li>
                     <li><a id="nav-agenda" onclick="ndryshoFaqen('agenda')">AGJENDA</a></li>
+                    <li class="worker-nav"><a id="nav-worker-finance" onclick="ndryshoFaqen('worker-finance')">Financat</a></li>
                     <li class="admin-nav"><a id="nav-add" onclick="ndryshoFaqen('add')">Shto Termin</a></li>
                     <li class="admin-nav"><a id="nav-staff" onclick="ndryshoFaqen('staff')">Puntorët</a></li>
                     <li class="admin-nav"><a id="nav-settings" onclick="ndryshoFaqen('settings')">Cilësimet</a></li>
                     <li class="admin-nav"><a id="nav-finance" onclick="ndryshoFaqen('finance')">Financat</a></li>
+                    <li class="admin-nav"><a id="nav-fitim" onclick="ndryshoFaqen('fitim')">FITIMI</a></li>
                     <li class="admin-nav"><a id="nav-parat" onclick="ndryshoFaqen('parat')">PARAT</a></li>
                     <li class="admin-nav"><a id="nav-past-event" onclick="ndryshoFaqen('past-event')">Arkivi i Eventeve</a></li>
                     <li><button class="btn-logout" onclick="dil()">Dil</button></li>
@@ -387,6 +414,38 @@
                 </div>
                 <h3>Historiku i pagesave</h3>
                 <div id="finance-list" class="finance-list" style="margin-top:12px;"></div>
+            </div>
+
+            <div id="fitim-section" class="card">
+                <h2>FITIMI</h2>
+                <p style="color:#666;margin:-8px 0 18px;">Përmbledhja e të gjitha eventeve të ardhshme, të gjitha vitet dhe të gjitha muajt.</p>
+                <div id="future-profit-summary" class="future-profit-summary"></div>
+                <h3>Fitimi për çift / klient</h3>
+                <div class="form-group" style="max-width:360px;">
+                    <label for="fitim-search">Kërko sipas emrit ose numrit</label>
+                    <input id="fitim-search" type="search" placeholder="Emri ose numri i telefonit">
+                </div>
+                <p style="color:#777;font-size:.85rem;margin:-5px 0 10px;">Numri i telefonit bashkon aktivitetet e njëjtit klient. Pa numër, grupohen sipas emrit, vitit dhe muajit.</p>
+                <div id="client-profit-list" class="client-profit-list"></div>
+            </div>
+
+            <div id="worker-finance-section" class="card">
+                <h2>Financat e mia</h2>
+                <p id="worker-finance-name" style="color:#666;margin:-8px 0 18px;"></p>
+                <div class="worker-finance-tabs">
+                    <button id="worker-past-tab" type="button" class="active" onclick="ndryshoFinancatPuntorit('past')">Financat e kaluara</button>
+                    <button id="worker-future-tab" type="button" onclick="ndryshoFinancatPuntorit('future')">Financat e ardhshme</button>
+                </div>
+                <div id="worker-past-panel" class="worker-finance-panel active">
+                    <div id="worker-past-summary" class="worker-finance-summary"></div>
+                    <h3>Eventet e kaluara ku kam punuar</h3>
+                    <div id="worker-past-list" class="worker-finance-list"></div>
+                </div>
+                <div id="worker-future-panel" class="worker-finance-panel">
+                    <div id="worker-future-summary" class="worker-finance-summary"></div>
+                    <h3>Eventet e ardhshme ku do të punoj</h3>
+                    <div id="worker-future-list" class="worker-finance-list"></div>
+                </div>
             </div>
 
             <div id="parat-section" class="card">
@@ -607,6 +666,7 @@
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('app-screen').style.display = 'block';
             document.querySelectorAll('.admin-nav').forEach(el => el.style.display = currentRole === 'admin' ? 'list-item' : 'none');
+            document.querySelectorAll('.worker-nav').forEach(el => el.style.display = currentRole === 'worker' ? 'list-item' : 'none');
             ndryshoFaqen(faqja);
             lexoNgaFirebase();
             if (currentRole === 'admin') lexoPuntoret();
@@ -615,13 +675,16 @@
         function dil() { location.reload(); }
 
         function ndryshoFaqen(faqja) {
-            if (currentRole !== 'admin' && ['add', 'staff', 'settings', 'finance', 'parat', 'past-event'].includes(faqja)) return;
+            if (currentRole !== 'admin' && ['add', 'staff', 'settings', 'finance', 'fitim', 'parat', 'past-event'].includes(faqja)) return;
+            if (currentRole !== 'worker' && faqja === 'worker-finance') return;
             document.getElementById('view-section').style.display = (faqja === 'view' ? 'block' : 'none');
             document.getElementById('agenda-section').style.display = (faqja === 'agenda' ? 'block' : 'none');
             document.getElementById('add-section').style.display = (faqja === 'add' ? 'block' : 'none');
             document.getElementById('staff-section').style.display = (faqja === 'staff' ? 'block' : 'none');
             document.getElementById('settings-section').style.display = (faqja === 'settings' ? 'block' : 'none');
             document.getElementById('finance-section').style.display = (faqja === 'finance' ? 'block' : 'none');
+            document.getElementById('fitim-section').style.display = (faqja === 'fitim' ? 'block' : 'none');
+            document.getElementById('worker-finance-section').style.display = (faqja === 'worker-finance' ? 'block' : 'none');
             document.getElementById('parat-section').style.display = (faqja === 'parat' ? 'block' : 'none');
             document.getElementById('past-event-section').style.display = (faqja === 'past-event' ? 'block' : 'none');
             document.getElementById('nav-view').className = (faqja === 'view' ? 'active' : '');
@@ -630,10 +693,14 @@
             document.getElementById('nav-staff').className = (faqja === 'staff' ? 'active' : '');
             document.getElementById('nav-settings').className = (faqja === 'settings' ? 'active' : '');
             document.getElementById('nav-finance').className = (faqja === 'finance' ? 'active' : '');
+            document.getElementById('nav-fitim').className = (faqja === 'fitim' ? 'active' : '');
+            document.getElementById('nav-worker-finance').className = (faqja === 'worker-finance' ? 'active' : '');
             document.getElementById('nav-parat').className = (faqja === 'parat' ? 'active' : '');
             document.getElementById('nav-past-event').className = (faqja === 'past-event' ? 'active' : '');
             if (faqja === 'agenda') shfaqAgjenden();
             if (faqja === 'past-event') shfaqArkivin();
+            if (faqja === 'fitim') shfaqFitimin();
+            if (faqja === 'worker-finance') shfaqFinancatPuntorit();
         }
 
         function lexoNgaFirebase() {
@@ -642,6 +709,8 @@
                 snap.forEach(doc => terminetArray.push({id: doc.id, ...doc.data()}));
                 shfaqTerminet();
                 shfaqFinancat();
+                shfaqFitimin();
+                shfaqFinancatPuntorit();
                 shfaqArkivin();
             });
             if (currentRole === 'admin') {
@@ -1108,6 +1177,282 @@
             `).join('');
         }
 
+        function emriNormalizuarPerGrupim(value) {
+            return String(value || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLocaleLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+        }
+
+        function eshteEventAnuluar(event) {
+            const text = `${event.pershkrimi || ''} ${event.status || ''}`.toLocaleLowerCase();
+            return text.includes('anulohet') || text.includes('anuluar') || text.includes('cancel');
+        }
+
+        function shfaqFinancatPuntorit() {
+            const nameTarget = document.getElementById('worker-finance-name');
+            if (!nameTarget || !currentWorker) return;
+
+            nameTarget.textContent = `Përmbledhja personale e ${currentWorker.name}`;
+            const allRows = terminetArray
+                .filter(event => !eshteEventAnuluar(event))
+                .map(event => {
+                    const assignment = (event.staffAssignments || []).find(staff =>
+                        staff.staffId === currentWorker.id
+                    );
+                    if (!assignment) return null;
+                    return {
+                        event,
+                        position: assignment.position || '',
+                        amount: Number(assignment.paymentAmount) || 0
+                    };
+                })
+                .filter(Boolean);
+
+            const now = new Date();
+            const pastRows = allRows
+                .filter(row => eshtePaguar(row.event) || dataEventit(row.event).getTime() < now.getTime())
+                .sort((a, b) => dataEventit(b.event) - dataEventit(a.event));
+            const futureRows = allRows
+                .filter(row => !eshtePaguar(row.event) && dataEventit(row.event).getTime() >= now.getTime())
+                .sort((a, b) => dataEventit(a.event) - dataEventit(b.event));
+
+            const pastTotal = pastRows.reduce((sum, row) => sum + row.amount, 0);
+            const futureTotal = futureRows.reduce((sum, row) => sum + row.amount, 0);
+
+            document.getElementById('worker-past-summary').innerHTML = `
+                <div class="future-profit-card"><span>Evente të kryera</span><strong>${pastRows.length}</strong></div>
+                <div class="future-profit-card"><span>Para të marra</span><strong>${formatoEuro(pastTotal)}</strong></div>
+            `;
+            document.getElementById('worker-future-summary').innerHTML = `
+                <div class="future-profit-card"><span>Evente në pritje</span><strong>${futureRows.length}</strong></div>
+                <div class="future-profit-card"><span>Para që do të merrni</span><strong>${formatoEuro(futureTotal)}</strong></div>
+            `;
+
+            document.getElementById('worker-past-list').innerHTML = pastRows.length
+                ? pastRows.map(row => krijoRreshtinFinanciarPuntorit(row, true)).join('')
+                : '<p>Nuk keni ende evente të kaluara.</p>';
+            document.getElementById('worker-future-list').innerHTML = futureRows.length
+                ? futureRows.map(row => krijoRreshtinFinanciarPuntorit(row, false)).join('')
+                : '<p>Nuk keni evente të ardhshme.</p>';
+        }
+
+        window.ndryshoFinancatPuntorit = (period) => {
+            document.getElementById('worker-past-tab').className = period === 'past' ? 'active' : '';
+            document.getElementById('worker-future-tab').className = period === 'future' ? 'active' : '';
+            document.getElementById('worker-past-panel').className = period === 'past'
+                ? 'worker-finance-panel active'
+                : 'worker-finance-panel';
+            document.getElementById('worker-future-panel').className = period === 'future'
+                ? 'worker-finance-panel active'
+                : 'worker-finance-panel';
+        };
+
+        function krijoRreshtinFinanciarPuntorit(row, past) {
+                const event = row.event;
+                const status = past
+                    ? '<span style="color:#218c54;font-weight:600;">Pagesa e marrë</span>'
+                    : '<span style="color:#c0392b;font-weight:600;">Në pritje</span>';
+                return `
+                    <div class="worker-finance-item">
+                        <div>
+                            <strong>${escapeHtml(event.cifti || 'Pa emër')}</strong>
+                            <p>${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}</p>
+                            ${row.position ? `<p>Pozicioni: ${escapeHtml(row.position)}</p>` : ''}
+                            <p>${status}</p>
+                        </div>
+                        <strong>${formatoEuro(row.amount)}</strong>
+                    </div>
+                `;
+        }
+
+        function shfaqFitiminKlientit(search) {
+            const target = document.getElementById('client-profit-list');
+            if (!target) return;
+
+            const now = new Date();
+            const events = terminetArray.filter(event => {
+                const date = dataEventit(event);
+                return !event.historik &&
+                    event.paymentStatus !== 'paid' &&
+                    !eshteEventAnuluar(event) &&
+                    !Number.isNaN(date.getTime()) &&
+                    date.getTime() >= now.getTime();
+            });
+
+            const parent = events.map((_, index) => index);
+            const find = (index) => {
+                if (parent[index] !== index) parent[index] = find(parent[index]);
+                return parent[index];
+            };
+            const union = (first, second) => {
+                const firstRoot = find(first);
+                const secondRoot = find(second);
+                if (firstRoot !== secondRoot) parent[secondRoot] = firstRoot;
+            };
+
+            const phoneGroups = new Map();
+            events.forEach((event, index) => {
+                const phone = String(event.numriEventit || '').replace(/\D/g, '');
+                if (phone.length < 5) return;
+                if (phoneGroups.has(phone)) union(phoneGroups.get(phone), index);
+                else phoneGroups.set(phone, index);
+            });
+
+            const noPhoneIndices = events
+                .map((event, index) => ({
+                    index,
+                    phone: String(event.numriEventit || '').replace(/\D/g, '')
+                }))
+                .filter(item => item.phone.length < 5)
+                .map(item => item.index);
+
+            noPhoneIndices.forEach(noPhoneIndex => {
+                const noPhoneEvent = events[noPhoneIndex];
+                const noPhoneDate = dataEventit(noPhoneEvent);
+                const noPhoneName = emriNormalizuarPerGrupim(noPhoneEvent.cifti);
+
+                const candidates = events
+                    .map((event, index) => ({ event, index }))
+                    .filter(({ event, index }) => {
+                        if (index === noPhoneIndex) return false;
+                        const date = dataEventit(event);
+                        return emriNormalizuarPerGrupim(event.cifti) === noPhoneName &&
+                            date.getFullYear() === noPhoneDate.getFullYear();
+                    })
+                    .sort((a, b) => {
+                        const distanceA = Math.abs(dataEventit(a.event).getTime() - noPhoneDate.getTime());
+                        const distanceB = Math.abs(dataEventit(b.event).getTime() - noPhoneDate.getTime());
+                        return distanceA - distanceB;
+                    });
+
+                if (candidates.length) union(noPhoneIndex, candidates[0].index);
+            });
+
+            const groups = new Map();
+            events.forEach((event, index) => {
+                const root = find(index);
+                if (!groups.has(root)) {
+                    const phone = String(event.numriEventit || '').replace(/\D/g, '');
+                    groups.set(root, {
+                        name: String(event.cifti || 'Pa emër').trim() || 'Pa emër',
+                        phone: phone.length >= 5 ? phone : '',
+                        events: []
+                    });
+                }
+                const group = groups.get(root);
+                if (group.name === 'Pa emër' && event.cifti) {
+                    group.name = String(event.cifti).trim();
+                }
+                const eventPhone = String(event.numriEventit || '').replace(/\D/g, '');
+                if (!group.phone && eventPhone.length >= 5) group.phone = eventPhone;
+                group.events.push(event);
+            });
+
+            const records = Array.from(groups.values())
+                .map(group => {
+                    const revenueEvents = group.events.filter(event => !eshteEventAnuluar(event));
+                    const revenue = revenueEvents.reduce((sum, event) => sum + shumaEventit(event), 0);
+                    const expenses = revenueEvents.reduce((sum, event) => sum + shumaPagesaveStafit(event), 0);
+                    const types = Array.from(new Set(group.events.map(event => event.lloji).filter(Boolean)));
+                    const earliestDate = group.events
+                        .map(event => dataEventit(event).getTime())
+                        .filter(time => Number.isFinite(time))
+                        .reduce((earliest, time) => Math.min(earliest, time), Infinity);
+                    return {
+                        ...group,
+                        revenue,
+                        expenses,
+                        net: revenue - expenses,
+                        types,
+                        earliestDate
+                    };
+                })
+                .filter(group =>
+                    String(group.name).toLocaleLowerCase().includes(search) ||
+                    String(group.phone).includes(search)
+                )
+                .sort((a, b) => {
+                    if (a.earliestDate !== b.earliestDate) return a.earliestDate - b.earliestDate;
+                    return a.name.localeCompare(b.name, 'sq');
+                });
+
+            if (!records.length) {
+                target.innerHTML = '<p>Nuk u gjetën klientë për këtë filtër.</p>';
+                return;
+            }
+
+            target.innerHTML = records.map(group => `
+                <div class="client-profit-item">
+                    <div>
+                        <strong>${escapeHtml(group.name)}</strong>
+                        ${group.phone ? `<p>📞 ${escapeHtml(group.phone)}</p>` : ''}
+                        <p>📅 ${escapeHtml(new Intl.DateTimeFormat('sq-AL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(group.earliestDate)))}</p>
+                        <p>${escapeHtml(group.types.join(' · ') || 'Event')}</p>
+                    </div>
+                    <div class="client-profit-value">
+                        <span>Cmimi përfundimtar</span>
+                        <strong>${formatoEuro(group.revenue)}</strong>
+                    </div>
+                    <div class="client-profit-value expense">
+                        <span>Pagesa e stafit</span>
+                        <strong>${formatoEuro(group.expenses)}</strong>
+                    </div>
+                    <div class="client-profit-value net">
+                        <span>Fitimi final</span>
+                        <strong>${formatoEuro(group.net)}</strong>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function shfaqFitimin() {
+            shfaqPermbledhjenEEventeveTeArdhshme();
+            const search = document.getElementById('fitim-search').value.trim().toLocaleLowerCase();
+            shfaqFitiminKlientit(search);
+        }
+
+        function shfaqPermbledhjenEEventeveTeArdhshme() {
+            const target = document.getElementById('future-profit-summary');
+            if (!target) return;
+
+            const now = new Date();
+            const futureEvents = terminetArray.filter(event => {
+                const date = dataEventit(event);
+                return !event.historik &&
+                    event.paymentStatus !== 'paid' &&
+                    !eshteEventAnuluar(event) &&
+                    !Number.isNaN(date.getTime()) &&
+                    date.getTime() >= now.getTime();
+            });
+
+            const eventCount = futureEvents.length;
+            const revenue = futureEvents.reduce((sum, event) => sum + shumaEventit(event), 0);
+            const staffExpenses = futureEvents.reduce((sum, event) => sum + shumaPagesaveStafit(event), 0);
+            const net = revenue - staffExpenses;
+
+            target.innerHTML = `
+                <div class="future-profit-card">
+                    <span>Totali i eventeve</span>
+                    <strong>${eventCount}</strong>
+                </div>
+                <div class="future-profit-card">
+                    <span>Cmimi total pa minus</span>
+                    <strong>${formatoEuro(revenue)}</strong>
+                </div>
+                <div class="future-profit-card">
+                    <span>Pagat e puntorëve</span>
+                    <strong>${formatoEuro(staffExpenses)}</strong>
+                </div>
+                <div class="future-profit-card">
+                    <span>Fitimi përfundimtar</span>
+                    <strong>${formatoEuro(net)}</strong>
+                </div>
+            `;
+        }
+
         function shfaqFinancat() {
             if (!document.getElementById('finance-section')) return;
             const now = new Date();
@@ -1275,6 +1620,7 @@
         document.getElementById('finance-year').addEventListener('change', shfaqFinancat);
         document.getElementById('finance-month').addEventListener('change', shfaqFinancat);
         document.getElementById('finance-search').addEventListener('input', shfaqFinancat);
+        document.getElementById('fitim-search').addEventListener('input', shfaqFitimin);
         document.getElementById('staff-payments-year').addEventListener('change', shfaqFinancat);
         document.getElementById('agenda-month-select').addEventListener('change', ndryshoPeriudhenAgjendes);
         document.getElementById('agenda-year-select').addEventListener('change', ndryshoPeriudhenAgjendes);
