@@ -241,7 +241,7 @@
                     <li class="admin-nav"><a id="nav-settings" onclick="ndryshoFaqen('settings')">Cilësimet</a></li>
                     <li class="admin-nav"><a id="nav-finance" onclick="ndryshoFaqen('finance')">Financat</a></li>
                     <li class="admin-nav"><a id="nav-parat" onclick="ndryshoFaqen('parat')">PARAT</a></li>
-                    <li class="admin-nav"><a id="nav-past-event" onclick="ndryshoFaqen('past-event')">Event i kaluar</a></li>
+                    <li class="admin-nav"><a id="nav-past-event" onclick="ndryshoFaqen('past-event')">Arkivi i Eventeve</a></li>
                     <li><button class="btn-logout" onclick="dil()">Dil</button></li>
                 </ul>
             </nav>
@@ -455,6 +455,8 @@
                     <button type="submit" id="past-event-submit" class="btn-primary">Ruaj te financat</button>
                     <button type="button" id="past-event-cancel" class="btn-cancel" style="display:none; width:100%; margin-top:8px;" onclick="anuloModifikiminEventitKaluar()">Anulo modifikimin</button>
                 </form>
+                <h3 style="margin-top:28px;">Dasmat dhe eventet e kaluara</h3>
+                <div id="archive-list" class="finance-list" style="margin-top:12px;"></div>
             </div>
         </div>
 
@@ -631,6 +633,7 @@
             document.getElementById('nav-parat').className = (faqja === 'parat' ? 'active' : '');
             document.getElementById('nav-past-event').className = (faqja === 'past-event' ? 'active' : '');
             if (faqja === 'agenda') shfaqAgjenden();
+            if (faqja === 'past-event') shfaqArkivin();
         }
 
         function lexoNgaFirebase() {
@@ -639,6 +642,7 @@
                 snap.forEach(doc => terminetArray.push({id: doc.id, ...doc.data()}));
                 shfaqTerminet();
                 shfaqFinancat();
+                shfaqArkivin();
             });
             if (currentRole === 'admin') {
                 db.collection('parat').onSnapshot((snap) => {
@@ -842,7 +846,10 @@
             shfaqAgjenden();
             const list = document.getElementById('termin-list');
             list.innerHTML = '';
-            const activeEvents = terminetArray.filter(t => !t.historik);
+            const activeEvents = terminetArray.filter(t =>
+                !t.historik &&
+                t.paymentStatus !== 'paid'
+            );
             activeEvents.sort((a,b) => new Date(a.dataOra) - new Date(b.dataOra));
 
             const visibleEvents = currentRole === 'worker'
@@ -1069,6 +1076,38 @@
             }
         };
 
+        function shfaqArkivin() {
+            const archiveList = document.getElementById('archive-list');
+            if (!archiveList) return;
+
+            const archivedEvents = terminetArray
+                .filter(event => event.historik || eshtePaguar(event))
+                .sort((a, b) => dataEventit(b) - dataEventit(a));
+
+            if (!archivedEvents.length) {
+                archiveList.innerHTML = '<p>Nuk ka dasma ose evente të kaluara në arkiv.</p>';
+                return;
+            }
+
+            archiveList.innerHTML = archivedEvents.map(event => `
+                <div class="finance-item">
+                    <div>
+                        <strong>${escapeHtml(event.cifti || 'Pa emër')}</strong>
+                        <p>${escapeHtml(event.lloji || 'Event')} · ${formatoDataOra(event.dataOra)}</p>
+                        ${event.historik
+                            ? `<p>Kamerat: ${Number(event.kameraCount) || 0}${Number(event.kameraCount) === 1 ? ' kamerë' : ' kamera'}${event.cameraDetails ? ` · ${escapeHtml(event.cameraDetails)}` : ''}</p>`
+                            : event.pajisjet ? `<p>Pajisjet: ${escapeHtml(event.pajisjet)}</p>` : ''}
+                        ${(event.staffAssignments || []).length ? `<p>Stafi: ${(event.staffAssignments || []).map(staff => `${escapeHtml(staff.name)}${staff.position ? ` — ${escapeHtml(staff.position)}` : ''}`).join(', ')}</p>` : ''}
+                    </div>
+                    <strong class="amount">${formatoEuro(shumaEventit(event))}</strong>
+                    <div class="finance-actions">
+                        <button type="button" class="btn-edit" onclick="modifikoEventFinanciar('${event.id}')">Modifiko</button>
+                        <button type="button" class="btn-delete" onclick="fshijEventFinanciar('${event.id}')">Fshi</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function shfaqFinancat() {
             if (!document.getElementById('finance-section')) return;
             const now = new Date();
@@ -1224,6 +1263,7 @@
                 await db.collection('terminet').doc(id).update({
                     paymentStatus: 'paid',
                     paymentAmount: Number(event.cmimi) || 0,
+                    historik: true,
                     paymentDate: firebase.firestore.FieldValue.serverTimestamp()
                 });
             } catch (error) {
