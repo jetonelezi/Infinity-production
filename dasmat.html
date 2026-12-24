@@ -170,11 +170,24 @@
         .worker-finance-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid #eee; border-left: 4px solid #d4af37; border-radius: 8px; padding: 14px; }
         .worker-finance-item p { color: #777; font-size: .82rem; margin-top: 4px; }
         .worker-finance-item strong { color: #218c54; white-space: nowrap; }
-        .worker-finance-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
-        .worker-finance-tabs button { border: 1px solid #ddd; background: #f7f7f7; color: #555; padding: 11px; border-radius: 7px; cursor: pointer; font-weight: 600; }
-        .worker-finance-tabs button.active { background: #1a1a1a; color: #d4af37; border-color: #1a1a1a; }
-        .worker-finance-panel { display: none; }
-        .worker-finance-panel.active { display: block; }
+        .worker-finance-item.unpaid { border-left-color: #d84343; }
+        .worker-finance-item.unpaid > strong { color: #c0392b; }
+        .worker-finance-item.paid { border-left-color: #2e9d62; }
+        .staff-payroll-list { display: flex; flex-direction: column; gap: 10px; }
+        .staff-payroll-list details { border: 1px solid #e6e6e6; border-radius: 8px; background: #fff; }
+        .staff-payroll-list summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; cursor: pointer; }
+        .staff-payroll-list summary strong { color: #c0392b; }
+        .staff-payroll-list details.has-no-debt summary strong { color: #218c54; }
+        .staff-payroll-content { padding: 0 14px 14px; }
+        .staff-payroll-event, .staff-payroll-record { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #eee; }
+        .staff-payroll-event p, .staff-payroll-record p { margin: 3px 0 0; color: #666; font-size: .86rem; }
+        .staff-payroll-event.unpaid strong { color: #c0392b; }
+        .staff-payroll-event.paid strong, .staff-payroll-record strong { color: #218c54; }
+        .staff-payroll-record-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .staff-payroll-record-actions button, .staff-payroll-content > button { width: auto; margin: 8px 0; }
+        .staff-payment-choice { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #eee; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
+        .staff-payment-choice input { margin-top: 4px; }
+        .staff-payment-choice p { color: #777; font-size: .82rem; }
         .staff-payment-report { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 24px; }
         .staff-payment-report details { border: 1px solid #e6e6e6; border-radius: 8px; background: #fff; }
         .staff-payment-report summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 12px; padding: 14px; cursor: pointer; }
@@ -336,7 +349,11 @@
             </div>
 
             <div id="staff-section" class="card">
-                <h2>Puntorët në Sistem</h2>
+                <h2>Puntorët</h2>
+                <h3>Pagesat e papaguara</h3>
+                <p style="color:#666;margin:0 0 14px;">Shumat e kuqe janë paga ende të papaguara për eventet e përfunduara.</p>
+                <div id="staff-payroll-list" class="staff-payroll-list"></div>
+                <h3 style="margin-top:28px;">Puntorët në Sistem</h3>
                 <div id="staff-view-list" class="staff-grid"></div>
             </div>
 
@@ -432,20 +449,9 @@
             <div id="worker-finance-section" class="card">
                 <h2>Financat e mia</h2>
                 <p id="worker-finance-name" style="color:#666;margin:-8px 0 18px;"></p>
-                <div class="worker-finance-tabs">
-                    <button id="worker-past-tab" type="button" class="active" onclick="ndryshoFinancatPuntorit('past')">Financat e kaluara</button>
-                    <button id="worker-future-tab" type="button" onclick="ndryshoFinancatPuntorit('future')">Financat e ardhshme</button>
-                </div>
-                <div id="worker-past-panel" class="worker-finance-panel active">
-                    <div id="worker-past-summary" class="worker-finance-summary"></div>
-                    <h3>Eventet e kaluara ku kam punuar</h3>
-                    <div id="worker-past-list" class="worker-finance-list"></div>
-                </div>
-                <div id="worker-future-panel" class="worker-finance-panel">
-                    <div id="worker-future-summary" class="worker-finance-summary"></div>
-                    <h3>Eventet e ardhshme ku do të punoj</h3>
-                    <div id="worker-future-list" class="worker-finance-list"></div>
-                </div>
+                <div id="worker-past-summary" class="worker-finance-summary"></div>
+                <h3>Eventet e kaluara ku kam punuar</h3>
+                <div id="worker-past-list" class="worker-finance-list"></div>
             </div>
 
             <div id="parat-section" class="card">
@@ -574,6 +580,38 @@
         </div>
     </div>
 
+    <div id="event-staff-payment-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>A i morën puntorët pagesat?</h3>
+            <p style="color:#666;margin:8px 0 14px;">Zgjidhni puntorët që janë paguar për këtë event. Të tjerët do të figurojnë si të papaguar.</p>
+            <div id="event-staff-payment-list"></div>
+            <div class="flex-btns">
+                <button type="button" id="event-staff-payment-save" class="btn-primary">Konfirmo të zgjedhurit</button>
+                <button type="button" class="btn-cancel" onclick="mbyllKonfirmiminPagesavePuntoreve()">Vazhdo pa pagesë</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="staff-payment-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="staff-payment-title">Regjistro pagesën e puntorit</h3>
+            <form id="staff-payment-form">
+                <input type="hidden" id="staff-payment-key">
+                <input type="hidden" id="staff-payment-id">
+                <div class="form-group"><label for="staff-payment-amount">Shuma e paguar (€)</label><input id="staff-payment-amount" type="number" min="0" step="0.01" required></div>
+                <div class="form-group"><label for="staff-payment-date">Data dhe ora e pagesës</label><input id="staff-payment-date" type="datetime-local" required></div>
+                <div class="form-group">
+                    <label>Eventet për të cilat u pagua</label>
+                    <div id="staff-payment-events"></div>
+                </div>
+                <div class="flex-btns">
+                    <button type="submit" class="btn-primary">Ruaj pagesën</button>
+                    <button type="button" class="btn-cancel" onclick="mbyllRegjistriminPageses()">Anulo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // CONFIGURIMI YT (MOS NDRYSHO KETE)
         const firebaseConfig = {
@@ -591,6 +629,7 @@
         let terminetArray = [];
         let moneyRecordsArray = [];
         let puntoretArray = [];
+        let staffPaymentsArray = [];
         let currentRole = null;
         let currentLoginRole = 'admin';
         let currentWorker = null;
@@ -711,7 +750,20 @@
                 shfaqFinancat();
                 shfaqFitimin();
                 shfaqFinancatPuntorit();
+                shfaqPagesatPuntoreveNePanel();
                 shfaqArkivin();
+            });
+            const staffPaymentsQuery = currentRole === 'admin'
+                ? db.collection('staffPayments')
+                : db.collection('staffPayments').where('staffId', '==', currentWorker.id);
+            staffPaymentsQuery.onSnapshot((snap) => {
+                staffPaymentsArray = [];
+                snap.forEach(doc => staffPaymentsArray.push({ id: doc.id, ...doc.data() }));
+                shfaqFinancatPuntorit();
+                shfaqPagesatPuntoreveNePanel();
+            }, (error) => {
+                console.error('Gabim gjatë leximit të pagesave të puntorëve:', error);
+                alert('Pagesat e puntorëve nuk mund të ngarkoheshin.');
             });
             if (currentRole === 'admin') {
                 db.collection('parat').onSnapshot((snap) => {
@@ -984,6 +1036,42 @@
             }, 0);
         }
 
+        function celesiPagesesPuntorit(staff) {
+            const staffId = staff.staffId || staff.id;
+            return staffId
+                ? `id:${staffId}`
+                : `name:${emriNormalizuarPerGrupim(staff.name)}`;
+        }
+
+        function dataPageses(payment) {
+            const value = payment.paidAt;
+            if (value && typeof value.toDate === 'function') return value.toDate();
+            const date = value instanceof Date ? value : new Date(value || '');
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function pagesatPerPuntor(staff) {
+            const key = celesiPagesesPuntorit(staff);
+            return staffPaymentsArray
+                .filter(payment => payment.staffKey === key)
+                .sort((a, b) => (dataPageses(b) || new Date(0)) - (dataPageses(a) || new Date(0)));
+        }
+
+        function pagesaPerEventin(staff, eventId) {
+            return pagesatPerPuntor(staff).find(payment =>
+                Array.isArray(payment.eventIds) && payment.eventIds.includes(eventId)
+            ) || null;
+        }
+
+        function pershkrimiEventeveTePageses(payment) {
+            const events = (payment.eventIds || []).map(eventId =>
+                terminetArray.find(event => event.id === eventId)
+            ).filter(Boolean);
+            return events.length
+                ? events.map(event => `${event.cifti || 'Pa emër'} · ${formatoDataOra(event.dataOra)}`).join(', ')
+                : 'Eventet e zgjedhura';
+        }
+
         function shfaqPagesatStafit(events) {
             const staffPayments = new Map();
             events.forEach(event => {
@@ -1197,7 +1285,7 @@
 
             nameTarget.textContent = `Përmbledhja personale e ${currentWorker.name}`;
             const allRows = terminetArray
-                .filter(event => !eshteEventAnuluar(event))
+                .filter(event => !eshteEventAnuluar(event) && dataEventit(event).getTime() < Date.now())
                 .map(event => {
                     const assignment = (event.staffAssignments || []).find(staff =>
                         staff.staffId === currentWorker.id
@@ -1206,66 +1294,134 @@
                     return {
                         event,
                         position: assignment.position || '',
-                        amount: Number(assignment.paymentAmount) || 0
+                        amount: Number(assignment.paymentAmount) || 0,
+                        payment: pagesaPerEventin(assignment, event.id)
                     };
                 })
-                .filter(Boolean);
-
-            const now = new Date();
-            const pastRows = allRows
-                .filter(row => eshtePaguar(row.event) || dataEventit(row.event).getTime() < now.getTime())
+                .filter(Boolean)
                 .sort((a, b) => dataEventit(b.event) - dataEventit(a.event));
-            const futureRows = allRows
-                .filter(row => !eshtePaguar(row.event) && dataEventit(row.event).getTime() >= now.getTime())
-                .sort((a, b) => dataEventit(a.event) - dataEventit(b.event));
-
-            const pastTotal = pastRows.reduce((sum, row) => sum + row.amount, 0);
-            const futureTotal = futureRows.reduce((sum, row) => sum + row.amount, 0);
+            const paidEventIds = new Set(allRows.filter(row => row.payment).map(row => row.event.id));
+            const paidTotal = pagesatPerPuntor(currentWorker)
+                .filter(payment => (payment.eventIds || []).some(eventId => paidEventIds.has(eventId)))
+                .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
 
             document.getElementById('worker-past-summary').innerHTML = `
-                <div class="future-profit-card"><span>Evente të kryera</span><strong>${pastRows.length}</strong></div>
-                <div class="future-profit-card"><span>Para të marra</span><strong>${formatoEuro(pastTotal)}</strong></div>
-            `;
-            document.getElementById('worker-future-summary').innerHTML = `
-                <div class="future-profit-card"><span>Evente në pritje</span><strong>${futureRows.length}</strong></div>
-                <div class="future-profit-card"><span>Para që do të merrni</span><strong>${formatoEuro(futureTotal)}</strong></div>
+                <div class="future-profit-card"><span>Evente të kaluara</span><strong>${allRows.length}</strong></div>
+                <div class="future-profit-card"><span>Para të marra</span><strong>${formatoEuro(paidTotal)}</strong></div>
             `;
 
-            document.getElementById('worker-past-list').innerHTML = pastRows.length
-                ? pastRows.map(row => krijoRreshtinFinanciarPuntorit(row, true)).join('')
+            document.getElementById('worker-past-list').innerHTML = allRows.length
+                ? allRows.map(krijoRreshtinFinanciarPuntorit).join('')
                 : '<p>Nuk keni ende evente të kaluara.</p>';
-            document.getElementById('worker-future-list').innerHTML = futureRows.length
-                ? futureRows.map(row => krijoRreshtinFinanciarPuntorit(row, false)).join('')
-                : '<p>Nuk keni evente të ardhshme.</p>';
         }
 
-        window.ndryshoFinancatPuntorit = (period) => {
-            document.getElementById('worker-past-tab').className = period === 'past' ? 'active' : '';
-            document.getElementById('worker-future-tab').className = period === 'future' ? 'active' : '';
-            document.getElementById('worker-past-panel').className = period === 'past'
-                ? 'worker-finance-panel active'
-                : 'worker-finance-panel';
-            document.getElementById('worker-future-panel').className = period === 'future'
-                ? 'worker-finance-panel active'
-                : 'worker-finance-panel';
-        };
-
-        function krijoRreshtinFinanciarPuntorit(row, past) {
-                const event = row.event;
-                const status = past
-                    ? '<span style="color:#218c54;font-weight:600;">Pagesa e marrë</span>'
-                    : '<span style="color:#c0392b;font-weight:600;">Në pritje</span>';
-                return `
-                    <div class="worker-finance-item">
-                        <div>
-                            <strong>${escapeHtml(event.cifti || 'Pa emër')}</strong>
-                            <p>${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}</p>
-                            ${row.position ? `<p>Pozicioni: ${escapeHtml(row.position)}</p>` : ''}
-                            <p>${status}</p>
-                        </div>
-                        <strong>${formatoEuro(row.amount)}</strong>
+        function krijoRreshtinFinanciarPuntorit(row) {
+            const event = row.event;
+            const paymentDate = row.payment && dataPageses(row.payment);
+            const status = row.payment
+                ? `<span style="color:#218c54;font-weight:600;">Pagesa e marrë${paymentDate ? ` · ${escapeHtml(paymentDate.toLocaleString('sq-AL'))}` : ''}</span><p>Pagesa gjithsej: ${formatoEuro(Number(row.payment.amount) || 0)} · Eventet: ${escapeHtml(pershkrimiEventeveTePageses(row.payment))}</p>`
+                : '<span style="color:#c0392b;font-weight:600;">Pagesa ende nuk është marrë</span>';
+            return `
+                <div class="worker-finance-item ${row.payment ? 'paid' : 'unpaid'}">
+                    <div>
+                        <strong>${escapeHtml(event.cifti || 'Pa emër')}</strong>
+                        <p>${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}</p>
+                        ${row.position ? `<p>Pozicioni: ${escapeHtml(row.position)}</p>` : ''}
+                        <p>${status}</p>
                     </div>
+                    <strong>${formatoEuro(row.amount)}</strong>
+                </div>
+            `;
+        }
+
+        function shfaqPagesatPuntoreveNePanel() {
+            const list = document.getElementById('staff-payroll-list');
+            if (!list) return;
+
+            const people = new Map();
+            const completedEvents = terminetArray.filter(event =>
+                !eshteEventAnuluar(event) && dataEventit(event).getTime() < Date.now()
+            );
+            completedEvents.forEach(event => {
+                (event.staffAssignments || []).forEach(assignment => {
+                    const key = celesiPagesesPuntorit(assignment);
+                    if (!people.has(key)) people.set(key, { key, staff: assignment, events: [] });
+                    people.get(key).events.push({ event, assignment });
+                });
+            });
+            staffPaymentsArray.forEach(payment => {
+                const key = payment.staffKey || (payment.staffId ? `id:${payment.staffId}` : `name:${emriNormalizuarPerGrupim(payment.staffName)}`);
+                if (!people.has(key)) {
+                    people.set(key, {
+                        key,
+                        staff: { staffId: payment.staffId || null, name: payment.staffName || 'Pa emër' },
+                        events: []
+                    });
+                }
+            });
+
+            if (!people.size) {
+                list.innerHTML = '<p>Nuk ka ende paga të regjistruara për evente të përfunduara.</p>';
+                return;
+            }
+
+            const records = Array.from(people.values()).map(person => {
+                person.events.sort((a, b) => dataEventit(b.event) - dataEventit(a.event));
+                person.payments = pagesatPerPuntor(person.staff);
+                person.unpaid = person.events.filter(row => !pagesaPerEventin(person.staff, row.event.id));
+                person.unpaidAmount = person.unpaid.reduce((sum, row) => sum + (Number(row.assignment.paymentAmount) || 0), 0);
+                return person;
+            }).sort((a, b) => b.unpaidAmount - a.unpaidAmount || String(a.staff.name).localeCompare(String(b.staff.name), 'sq'));
+
+            list.innerHTML = records.map(person => {
+                const hasDebt = person.unpaid.length > 0;
+                const eventRows = person.events.length
+                    ? person.events.map(({ event, assignment }) => {
+                        const payment = pagesaPerEventin(person.staff, event.id);
+                        const paidAt = payment && dataPageses(payment);
+                        return `
+                            <div class="staff-payroll-event ${payment ? 'paid' : 'unpaid'}">
+                                <div><strong>${escapeHtml(event.cifti || 'Pa emër')}</strong><p>${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}${assignment.position ? ` · ${escapeHtml(assignment.position)}` : ''}</p>
+                                <p>${payment ? `Paguar${paidAt ? ` më ${escapeHtml(paidAt.toLocaleString('sq-AL'))}` : ''} · Pagesa gjithsej ${formatoEuro(Number(payment.amount) || 0)}` : 'Ende e papaguar'}</p></div>
+                                <strong>${payment ? formatoEuro(Number(assignment.paymentAmount) || 0) : `-${formatoEuro(Number(assignment.paymentAmount) || 0)}`}</strong>
+                            </div>
+                        `;
+                    }).join('')
+                    : '<p>Nuk ka evente të lidhura me këtë pagesë.</p>';
+                const paymentRows = person.payments.map(payment => {
+                    const paidAt = dataPageses(payment);
+                    return `
+                        <div class="staff-payroll-record">
+                            <div><strong>${formatoEuro(Number(payment.amount) || 0)}</strong><p>${paidAt ? escapeHtml(paidAt.toLocaleString('sq-AL')) : 'Datë e panjohur'} · ${escapeHtml(pershkrimiEventeveTePageses(payment))}</p></div>
+                            <div class="staff-payroll-record-actions">
+                                <button type="button" class="btn-edit" data-payroll-edit="${escapeHtml(payment.id)}" data-staff-key="${escapeHtml(person.key)}">Modifiko</button>
+                                <button type="button" class="btn-delete" data-payroll-delete="${escapeHtml(payment.id)}">Fshi</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return `
+                    <details class="${hasDebt ? '' : 'has-no-debt'}">
+                        <summary><span><strong>${escapeHtml(person.staff.name || 'Pa emër')}</strong><br><small>${person.unpaid.length} evente të papaguara · ${person.events.length} evente të kaluara</small></span><strong>${hasDebt ? `-${formatoEuro(person.unpaidAmount)}` : 'Pa borxhe'}</strong></summary>
+                        <div class="staff-payroll-content">
+                            <h4>Eventet e kaluara</h4>
+                            ${eventRows}
+                            <button type="button" class="btn-secondary" data-payroll-staff="${escapeHtml(person.key)}">Regjistro / modifiko pagesën</button>
+                            ${person.payments.length ? `<h4 style="margin-top:12px;">Historiku i pagesave</h4>${paymentRows}` : ''}
+                        </div>
+                    </details>
                 `;
+            }).join('');
+
+            list.querySelectorAll('[data-payroll-staff]').forEach(button => {
+                button.addEventListener('click', () => hapRegjistriminPageses(button.dataset.payrollStaff));
+            });
+            list.querySelectorAll('[data-payroll-edit]').forEach(button => {
+                button.addEventListener('click', () => hapRegjistriminPageses(button.dataset.staffKey, button.dataset.payrollEdit));
+            });
+            list.querySelectorAll('[data-payroll-delete]').forEach(button => {
+                button.addEventListener('click', () => fshijRegjistriminPageses(button.dataset.payrollDelete));
+            });
         }
 
         function shfaqFitiminKlientit(search) {
@@ -1611,9 +1767,190 @@
                     historik: true,
                     paymentDate: firebase.firestore.FieldValue.serverTimestamp()
                 });
+                hapKonfirmiminPagesavePuntoreve(event);
             } catch (error) {
                 console.error('Gabim gjatë regjistrimit të pagesës:', error);
                 alert('Pagesa nuk u regjistrua. Ju lutem provoni përsëri.');
+            }
+        };
+
+        let pendingEventStaffPaymentId = null;
+
+        function hapKonfirmiminPagesavePuntoreve(event) {
+            const assignments = event.staffAssignments || [];
+            if (!assignments.length) return;
+            pendingEventStaffPaymentId = event.id;
+            const list = document.getElementById('event-staff-payment-list');
+            list.innerHTML = assignments.map((staff, index) => {
+                const payment = pagesaPerEventin(staff, event.id);
+                return `
+                    <label class="staff-payment-choice">
+                        <input type="checkbox" class="event-staff-payment-check" value="${index}" ${payment ? 'checked disabled' : ''}>
+                        <span><strong>${escapeHtml(staff.name || 'Pa emër')}</strong><br>
+                            ${escapeHtml(staff.position || 'Pa pozicion')} · ${formatoEuro(Number(staff.paymentAmount) || 0)}
+                            ${payment ? '<p>Pagesa është regjistruar më herët.</p>' : ''}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+            document.getElementById('event-staff-payment-modal').style.display = 'flex';
+        }
+
+        window.mbyllKonfirmiminPagesavePuntoreve = () => {
+            pendingEventStaffPaymentId = null;
+            document.getElementById('event-staff-payment-modal').style.display = 'none';
+        };
+
+        document.getElementById('event-staff-payment-save').addEventListener('click', async () => {
+            const event = terminetArray.find(item => item.id === pendingEventStaffPaymentId);
+            if (!event) {
+                mbyllKonfirmiminPagesavePuntoreve();
+                return;
+            }
+            const assignments = event.staffAssignments || [];
+            const selected = Array.from(document.querySelectorAll('.event-staff-payment-check:checked:not(:disabled)'))
+                .map(input => assignments[Number(input.value)])
+                .filter(Boolean);
+            if (!selected.length) {
+                mbyllKonfirmiminPagesavePuntoreve();
+                return;
+            }
+
+            try {
+                const batch = db.batch();
+                selected.forEach(staff => {
+                    const ref = db.collection('staffPayments').doc();
+                    batch.set(ref, {
+                        staffId: staff.staffId || null,
+                        staffKey: celesiPagesesPuntorit(staff),
+                        staffName: staff.name || 'Pa emër',
+                        amount: Number(staff.paymentAmount) || 0,
+                        eventIds: [event.id],
+                        paidAt: new Date(),
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                });
+                await batch.commit();
+                mbyllKonfirmiminPagesavePuntoreve();
+            } catch (error) {
+                console.error('Gabim gjatë regjistrimit të pagesave të puntorëve:', error);
+                alert('Pagesat e puntorëve nuk u regjistruan. Ju lutem provoni përsëri.');
+            }
+        });
+
+        function personiPerCelesPagesese(key) {
+            for (const event of terminetArray) {
+                const staff = (event.staffAssignments || []).find(assignment => celesiPagesesPuntorit(assignment) === key);
+                if (staff) return staff;
+            }
+            const payment = staffPaymentsArray.find(record => record.staffKey === key);
+            return payment ? { staffId: payment.staffId || null, name: payment.staffName || 'Pa emër' } : null;
+        }
+
+        window.hapRegjistriminPageses = (staffKey, paymentId) => {
+            const staff = personiPerCelesPagesese(staffKey);
+            if (!staff) return;
+            const payment = paymentId ? staffPaymentsArray.find(record => record.id === paymentId) : null;
+            const selectedEventIds = new Set(payment && Array.isArray(payment.eventIds) ? payment.eventIds : []);
+            const staffEvents = terminetArray
+                .filter(event => !eshteEventAnuluar(event) && dataEventit(event).getTime() < Date.now())
+                .map(event => ({
+                    event,
+                    assignment: (event.staffAssignments || []).find(assignment => celesiPagesesPuntorit(assignment) === staffKey)
+                }))
+                .filter(row => row.assignment);
+            const eventList = document.getElementById('staff-payment-events');
+            if (!staffEvents.length) {
+                alert('Ky puntor nuk ka evente të kaluara për pagesë.');
+                return;
+            }
+            eventList.innerHTML = staffEvents.map(({ event, assignment }) => {
+                const otherPayment = pagesatPerPuntor(staff).find(record =>
+                    record.id !== paymentId && (record.eventIds || []).includes(event.id)
+                );
+                const checked = selectedEventIds.has(event.id);
+                const disabled = Boolean(otherPayment) && !checked;
+                return `
+                    <label class="staff-payment-choice">
+                        <input type="checkbox" class="staff-payment-event-check" value="${escapeHtml(event.id)}" data-amount="${Number(assignment.paymentAmount) || 0}" ${checked || (!paymentId && !otherPayment) ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
+                        <span><strong>${escapeHtml(event.cifti || 'Pa emër')}</strong><br>
+                            ${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))} · ${formatoEuro(Number(assignment.paymentAmount) || 0)}
+                            ${otherPayment ? '<p>Eventi është mbuluar nga një pagesë tjetër.</p>' : ''}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+
+            const now = new Date();
+            const localNow = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            document.getElementById('staff-payment-title').textContent = payment
+                ? `Modifiko pagesën · ${staff.name}`
+                : `Regjistro pagesën · ${staff.name}`;
+            document.getElementById('staff-payment-key').value = staffKey;
+            document.getElementById('staff-payment-id').value = payment ? payment.id : '';
+            document.getElementById('staff-payment-amount').value = payment
+                ? Number(payment.amount) || 0
+                : staffEvents.filter(row => !pagesaPerEventin(staff, row.event.id))
+                    .reduce((sum, row) => sum + (Number(row.assignment.paymentAmount) || 0), 0);
+            document.getElementById('staff-payment-date').value = payment && dataPageses(payment)
+                ? (() => {
+                    const date = dataPageses(payment);
+                    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                })()
+                : localNow;
+            document.getElementById('staff-payment-modal').style.display = 'flex';
+        };
+
+        window.mbyllRegjistriminPageses = () => {
+            document.getElementById('staff-payment-modal').style.display = 'none';
+            document.getElementById('staff-payment-form').reset();
+        };
+
+        document.getElementById('staff-payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const staffKey = document.getElementById('staff-payment-key').value;
+            const staff = personiPerCelesPagesese(staffKey);
+            const paymentId = document.getElementById('staff-payment-id').value;
+            const amount = Number(document.getElementById('staff-payment-amount').value);
+            const paidAtValue = document.getElementById('staff-payment-date').value;
+            const eventIds = Array.from(document.querySelectorAll('.staff-payment-event-check:checked'))
+                .map(input => input.value);
+            const paidAt = new Date(paidAtValue);
+            if (!staff || !eventIds.length || !Number.isFinite(amount) || amount < 0 || !paidAtValue || Number.isNaN(paidAt.getTime())) {
+                alert('Zgjidhni të paktën një event dhe vendosni shumën, datën dhe orën e vlefshme.');
+                return;
+            }
+            const data = {
+                staffId: staff.staffId || null,
+                staffKey,
+                staffName: staff.name || 'Pa emër',
+                amount,
+                eventIds,
+                paidAt,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            try {
+                if (paymentId) {
+                    await db.collection('staffPayments').doc(paymentId).update(data);
+                } else {
+                    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('staffPayments').add(data);
+                }
+                mbyllRegjistriminPageses();
+            } catch (error) {
+                console.error('Gabim gjatë ruajtjes së pagesës së puntorit:', error);
+                alert('Pagesa nuk u ruajt. Ju lutem provoni përsëri.');
+            }
+        });
+
+        window.fshijRegjistriminPageses = async (paymentId) => {
+            if (!confirm('Fshini këtë regjistrim pagese? Eventet do të shënohen përsëri si të papaguara.')) return;
+            try {
+                await db.collection('staffPayments').doc(paymentId).delete();
+            } catch (error) {
+                console.error('Gabim gjatë fshirjes së pagesës së puntorit:', error);
+                alert('Pagesa nuk u fshi. Ju lutem provoni përsëri.');
             }
         };
 
@@ -1670,6 +2007,8 @@
         });
         window.setInterval(() => {
             if (currentRole === 'admin') shfaqTerminet();
+            if (currentRole === 'worker') shfaqFinancatPuntorit();
+            shfaqPagesatPuntoreveNePanel();
         }, 60000);
 
         document.getElementById('past-event-form').addEventListener('submit', async (e) => {
