@@ -1083,8 +1083,9 @@
 
         function pagesatPerPuntor(staff) {
             const key = celesiPagesesPuntorit(staff);
+            const staffId = staff.staffId || staff.id;
             return staffPaymentsArray
-                .filter(payment => payment.staffKey === key)
+                .filter(payment => payment.staffKey === key || (staffId && payment.staffId === staffId))
                 .sort((a, b) => (dataPageses(b) || new Date(0)) - (dataPageses(a) || new Date(0)));
         }
 
@@ -1354,9 +1355,7 @@
                 })
                 .filter(Boolean)
                 .sort((a, b) => dataEventit(b.event) - dataEventit(a.event));
-            const paidEventIds = new Set(allRows.filter(row => row.payment).map(row => row.event.id));
-            const workerPayments = pagesatPerPuntor(currentWorker)
-                .filter(payment => (payment.eventIds || []).some(eventId => paidEventIds.has(eventId)));
+            const workerPayments = pagesatPerPuntor(currentWorker);
             const paidTotal = workerPayments
                 .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
             const bonusTotal = workerPayments
