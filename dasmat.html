@@ -192,6 +192,17 @@
         .staff-payroll-total { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 2px solid #eee; font-weight: 700; }
         .staff-payroll-total.unpaid strong { color: #c0392b; }
         .staff-payroll-total.paid strong { color: #218c54; }
+        .staff-payroll-year { margin-top: 14px; }
+        .staff-payroll-year-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding-bottom: 8px; border-bottom: 2px solid #eee; }
+        .staff-payroll-year-heading strong { color: #1a1a1a; }
+        .staff-payroll-year-heading span { color: #218c54; font-size: .88rem; }
+        .staff-payroll-payment { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .staff-payroll-payment p { margin: 4px 0 0; color: #666; font-size: .86rem; }
+        .staff-payroll-payment-events { margin-top: 6px; }
+        .staff-payroll-payment-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+        .staff-payroll-payment-actions strong { color: #218c54; white-space: nowrap; }
+        .staff-payroll-payment-actions small { color: #777; white-space: nowrap; }
+        .staff-payroll-payment-actions button { width: auto; }
         .staff-payroll-content .staff-payroll-pay-button { margin-top: 14px; }
         .staff-payment-calculation { display: flex; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 10px 0; border-top: 1px solid #eee; }
         .staff-payment-calculation.total { font-weight: 700; font-size: 1.05rem; }
@@ -248,6 +259,8 @@
             .client-profit-item { grid-template-columns: 1fr 1fr; }
             .client-profit-item > div:first-child { grid-column: 1 / -1; }
             .worker-finance-item { grid-template-columns: 1fr; }
+            .staff-payroll-payment { flex-direction: column; }
+            .staff-payroll-payment-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
             .staff-whatsapp-list { display: grid; grid-template-columns: 1fr; }
             .agenda-day { min-height: 58px; padding: 6px; font-size: 0.85rem; }
             .agenda-event-count { font-size: 0.65rem; }
@@ -456,8 +469,10 @@
                 <h2>Financat e mia</h2>
                 <p id="worker-finance-name" style="color:#666;margin:-8px 0 18px;"></p>
                 <div id="worker-past-summary" class="worker-finance-summary"></div>
-                <h3>Eventet e kaluara ku kam punuar</h3>
-                <div id="worker-past-list" class="worker-finance-list"></div>
+                <h3>Pagesat e marra sipas vitit</h3>
+                <div id="worker-paid-list" class="worker-finance-list"></div>
+                <h3 style="margin-top:24px;">Paga e pa marrë sipas vitit të eventit</h3>
+                <div id="worker-unpaid-list" class="worker-finance-list"></div>
             </div>
 
             <div id="parat-section" class="card">
@@ -1088,6 +1103,29 @@
                 : 'Eventet e zgjedhura';
         }
 
+        function shumaBonusitNePagesen(payment, staff) {
+            if (payment.bonus != null) return Math.max(0, Number(payment.bonus) || 0);
+            const eventTotal = (payment.eventIds || []).reduce((total, eventId) => {
+                const event = terminetArray.find(item => item.id === eventId);
+                const assignment = event && (event.staffAssignments || []).find(item =>
+                    celesiPagesesPuntorit(item) === celesiPagesesPuntorit(staff)
+                );
+                return total + (Number(assignment && assignment.paymentAmount) || 0);
+            }, 0);
+            return Math.max(0, (Number(payment.amount) || 0) - eventTotal);
+        }
+
+        function rreshtatEventeveTePageses(payment, staff) {
+            return (payment.eventIds || []).map(eventId => {
+                const event = terminetArray.find(item => item.id === eventId);
+                if (!event) return `<p>${escapeHtml(pershkrimiEventeveTePageses(payment))}</p>`;
+                const assignment = (event.staffAssignments || []).find(item =>
+                    celesiPagesesPuntorit(item) === celesiPagesesPuntorit(staff)
+                );
+                return `<p>${escapeHtml(event.cifti || 'Pa emër')} · ${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}${assignment ? ` · Paga: ${formatoEuro(Number(assignment.paymentAmount) || 0)}` : ''}</p>`;
+            }).join('');
+        }
+
         function shfaqPagesatStafit(events) {
             const staffPayments = new Map();
             events.forEach(event => {
@@ -1317,37 +1355,92 @@
                 .filter(Boolean)
                 .sort((a, b) => dataEventit(b.event) - dataEventit(a.event));
             const paidEventIds = new Set(allRows.filter(row => row.payment).map(row => row.event.id));
-            const paidTotal = pagesatPerPuntor(currentWorker)
-                .filter(payment => (payment.eventIds || []).some(eventId => paidEventIds.has(eventId)))
+            const workerPayments = pagesatPerPuntor(currentWorker)
+                .filter(payment => (payment.eventIds || []).some(eventId => paidEventIds.has(eventId)));
+            const paidTotal = workerPayments
                 .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+            const bonusTotal = workerPayments
+                .reduce((sum, payment) => sum + shumaBonusitNePagesen(payment, currentWorker), 0);
 
             document.getElementById('worker-past-summary').innerHTML = `
                 <div class="future-profit-card"><span>Evente të kaluara</span><strong>${allRows.length}</strong></div>
                 <div class="future-profit-card"><span>Para të marra</span><strong>${formatoEuro(paidTotal)}</strong></div>
+                <div class="future-profit-card"><span>Bonuse të marra</span><strong>${formatoEuro(bonusTotal)}</strong></div>
             `;
 
-            document.getElementById('worker-past-list').innerHTML = allRows.length
-                ? allRows.map(krijoRreshtinFinanciarPuntorit).join('')
-                : '<p>Nuk keni ende evente të kaluara.</p>';
-        }
+            const paidByYear = new Map();
+            workerPayments.forEach(payment => {
+                const paidAt = dataPageses(payment);
+                const year = paidAt ? String(paidAt.getFullYear()) : 'Pa datë';
+                if (!paidByYear.has(year)) paidByYear.set(year, { year, payments: [], total: 0, bonus: 0 });
+                const group = paidByYear.get(year);
+                group.payments.push(payment);
+                group.total += Number(payment.amount) || 0;
+                group.bonus += shumaBonusitNePagesen(payment, currentWorker);
+            });
+            const paidGroups = Array.from(paidByYear.values()).sort((a, b) => {
+                if (a.year === 'Pa datë') return 1;
+                if (b.year === 'Pa datë') return -1;
+                return Number(b.year) - Number(a.year);
+            });
+            document.getElementById('worker-paid-list').innerHTML = paidGroups.length
+                ? paidGroups.map(group => `
+                    <section class="staff-payroll-year">
+                        <div class="staff-payroll-year-heading">
+                            <strong>${escapeHtml(group.year === 'Pa datë' ? group.year : `Viti ${group.year}`)}</strong>
+                            <span>Pagesa gjithsej: ${formatoEuro(group.total)} · Bonuse: ${formatoEuro(group.bonus)}</span>
+                        </div>
+                        ${group.payments.map(payment => {
+                            const paidAt = dataPageses(payment);
+                            const bonus = shumaBonusitNePagesen(payment, currentWorker);
+                            return `
+                                <div class="staff-payroll-payment">
+                                    <div>
+                                        <strong>${paidAt ? escapeHtml(paidAt.toLocaleString('sq-AL')) : 'Datë e panjohur'}</strong>
+                                        <div class="staff-payroll-payment-events">${rreshtatEventeveTePageses(payment, currentWorker)}</div>
+                                    </div>
+                                    <div class="staff-payroll-payment-actions">
+                                        <strong>${formatoEuro(Number(payment.amount) || 0)}</strong>
+                                        <small>Bonus: ${formatoEuro(bonus)}</small>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                        <div class="staff-payroll-total paid"><span>Gjithsej ${escapeHtml(group.year)}</span><strong>${formatoEuro(group.total)}</strong></div>
+                    </section>
+                `).join('')
+                : '<p>Nuk keni ende pagesa të marra.</p>';
 
-        function krijoRreshtinFinanciarPuntorit(row) {
-            const event = row.event;
-            const paymentDate = row.payment && dataPageses(row.payment);
-            const status = row.payment
-                ? `<span style="color:#218c54;font-weight:600;">Pagesa e marrë${paymentDate ? ` · ${escapeHtml(paymentDate.toLocaleString('sq-AL'))}` : ''}</span><p>Pagesa gjithsej: ${formatoEuro(Number(row.payment.amount) || 0)} · Eventet: ${escapeHtml(pershkrimiEventeveTePageses(row.payment))}</p>`
-                : '<span style="color:#c0392b;font-weight:600;">Pagesa ende nuk është marrë</span>';
-            return `
-                <div class="worker-finance-item ${row.payment ? 'paid' : 'unpaid'}">
-                    <div>
-                        <strong>${escapeHtml(event.cifti || 'Pa emër')}</strong>
-                        <p>${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}</p>
-                        ${row.position ? `<p>Pozicioni: ${escapeHtml(row.position)}</p>` : ''}
-                        <p>${status}</p>
-                    </div>
-                    <strong>${formatoEuro(row.amount)}</strong>
-                </div>
-            `;
+            const unpaidByYear = new Map();
+            allRows.filter(row => !row.payment).forEach(row => {
+                const year = String(dataEventit(row.event).getFullYear());
+                if (!unpaidByYear.has(year)) unpaidByYear.set(year, { year, rows: [], total: 0 });
+                const group = unpaidByYear.get(year);
+                group.rows.push(row);
+                group.total += row.amount;
+            });
+            const unpaidGroups = Array.from(unpaidByYear.values()).sort((a, b) => Number(b.year) - Number(a.year));
+            document.getElementById('worker-unpaid-list').innerHTML = unpaidGroups.length
+                ? unpaidGroups.map(group => `
+                    <section class="staff-payroll-year">
+                        <div class="staff-payroll-year-heading">
+                            <strong>Viti ${escapeHtml(group.year)}</strong>
+                            <span style="color:#c0392b;">Pa paguar: -${formatoEuro(group.total)}</span>
+                        </div>
+                        ${group.rows.map(row => `
+                            <div class="worker-finance-item unpaid">
+                                <div>
+                                    <strong>${escapeHtml(row.event.cifti || 'Pa emër')}</strong>
+                                    <p>${escapeHtml(row.event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(row.event.dataOra))}</p>
+                                    ${row.position ? `<p>Pozicioni: ${escapeHtml(row.position)}</p>` : ''}
+                                </div>
+                                <strong>-${formatoEuro(row.amount)}</strong>
+                            </div>
+                        `).join('')}
+                        <div class="staff-payroll-total unpaid"><span>Gjithsej pa marrë · ${escapeHtml(group.year)}</span><strong>-${formatoEuro(group.total)}</strong></div>
+                    </section>
+                `).join('')
+                : '<p>Nuk keni paga të papaguara.</p>';
         }
 
         function shfaqPagesatPuntoreveNePanel() {
@@ -1399,21 +1492,52 @@
                 person.unpaid = person.events.filter(row => !pagesaPerEventin(person.staff, row.event.id));
                 person.unpaidAmount = person.unpaid.reduce((sum, row) => sum + (Number(row.assignment.paymentAmount) || 0), 0);
                 person.paidTotal = person.payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+                person.bonusTotal = person.payments.reduce((sum, payment) => sum + shumaBonusitNePagesen(payment, person.staff), 0);
+                const paymentsByYear = new Map();
+                person.payments.forEach(payment => {
+                    const paidAt = dataPageses(payment);
+                    const year = paidAt ? String(paidAt.getFullYear()) : 'Pa datë';
+                    if (!paymentsByYear.has(year)) paymentsByYear.set(year, { year, payments: [], total: 0, bonus: 0 });
+                    const group = paymentsByYear.get(year);
+                    group.payments.push(payment);
+                    group.total += Number(payment.amount) || 0;
+                    group.bonus += shumaBonusitNePagesen(payment, person.staff);
+                });
+                person.paymentYears = Array.from(paymentsByYear.values()).sort((a, b) => {
+                    if (a.year === 'Pa datë') return 1;
+                    if (b.year === 'Pa datë') return -1;
+                    return Number(b.year) - Number(a.year);
+                });
                 return person;
-            }).sort((a, b) => String(a.staff.name).localeCompare(String(b.staff.name), 'sq'));
+            }).sort((a, b) => b.paidTotal - a.paidTotal || String(a.staff.name).localeCompare(String(b.staff.name), 'sq'));
 
             list.innerHTML = records.map(person => {
                 const hasDebt = person.unpaid.length > 0;
-                const paidRows = person.paid.length
-                    ? person.paid.map(({ event, assignment, payment }) => {
-                        const paidAt = dataPageses(payment);
+                const paidRows = person.paymentYears.length
+                    ? person.paymentYears.map(group => {
+                        const paymentRows = group.payments.map(payment => {
+                            const paidAt = dataPageses(payment);
+                            const bonus = shumaBonusitNePagesen(payment, person.staff);
+                            return `
+                                <div class="staff-payroll-payment">
+                                    <div>
+                                        <strong>${paidAt ? `Pagesa · ${escapeHtml(paidAt.toLocaleString('sq-AL'))}` : 'Pagesë · datë e panjohur'}</strong>
+                                        <div class="staff-payroll-payment-events">${rreshtatEventeveTePageses(payment, person.staff)}</div>
+                                    </div>
+                                    <div class="staff-payroll-payment-actions">
+                                        <strong>${formatoEuro(Number(payment.amount) || 0)}</strong>
+                                        <small>Bonus: ${formatoEuro(bonus)}</small>
+                                        <button type="button" class="btn-edit" data-payroll-edit="${escapeHtml(payment.id)}" data-staff-key="${escapeHtml(person.key)}">Modifiko</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
                         return `
-                            <div class="staff-payroll-event paid">
-                                <div><strong>${escapeHtml(event.cifti || 'Pa emër')}</strong><p>${escapeHtml(event.lloji || 'Event')} · ${escapeHtml(formatoDataOra(event.dataOra))}${assignment.position ? ` · ${escapeHtml(assignment.position)}` : ''}</p>
-                                <p>Paguar${paidAt ? ` më ${escapeHtml(paidAt.toLocaleString('sq-AL'))}` : ''} · Pagesa gjithsej ${formatoEuro(Number(payment.amount) || 0)}${Number(payment.bonus) > 0 ? ` (bonus ${formatoEuro(Number(payment.bonus))})` : ''}</p></div>
-                                <strong>${formatoEuro(Number(assignment.paymentAmount) || 0)}</strong>
-                                <button type="button" class="btn-edit" data-payroll-edit="${escapeHtml(payment.id)}" data-staff-key="${escapeHtml(person.key)}">Modifiko</button>
-                            </div>
+                            <section class="staff-payroll-year">
+                                <div class="staff-payroll-year-heading"><strong>${escapeHtml(group.year === 'Pa datë' ? group.year : `Viti ${group.year}`)}</strong><span>Pagesa gjithsej: ${formatoEuro(group.total)} · Bonuse: ${formatoEuro(group.bonus)}</span></div>
+                                ${paymentRows}
+                                <div class="staff-payroll-total paid"><span>Gjithsej ${escapeHtml(group.year)}</span><strong>${formatoEuro(group.total)}</strong></div>
+                            </section>
                         `;
                     }).join('')
                     : '<p>Nuk ka ende pagesa të marra.</p>';
@@ -1428,7 +1552,7 @@
                 const defaultTab = payrollTabSelection.get(person.key) || (hasDebt ? 'unpaid' : 'paid');
                 return `
                     <details class="${hasDebt ? '' : 'has-no-debt'}" data-staff-key="${escapeHtml(person.key)}" ${expandedPayrollStaff.has(person.key) ? 'open' : ''}>
-                        <summary><span><strong>${escapeHtml(person.staff.name || 'Pa emër')}</strong><small>${person.unpaid.length} evente të papaguara · ${person.paid.length} evente të paguara</small></span><strong class="payroll-debt">${hasDebt ? `-${formatoEuro(person.unpaidAmount)}` : `Marrë: ${formatoEuro(person.paidTotal)}`}</strong></summary>
+                        <summary><span><strong>${escapeHtml(person.staff.name || 'Pa emër')}</strong><small>${formatoEuro(person.paidTotal)} të marra · ${person.unpaid.length} evente të papaguara · ${person.paid.length} evente të paguara</small></span><strong class="payroll-debt">${hasDebt ? `-${formatoEuro(person.unpaidAmount)}` : `Marrë: ${formatoEuro(person.paidTotal)}`}</strong></summary>
                         <div class="staff-payroll-content">
                             <div class="staff-payroll-tabs">
                                 <button type="button" class="${defaultTab === 'paid' ? 'active' : ''}" data-payroll-tab="paid">Pagesat e marra</button>
@@ -1437,6 +1561,7 @@
                             <div class="staff-payroll-panel" data-payroll-panel="paid" ${defaultTab === 'paid' ? '' : 'hidden'}>
                                 ${paidRows}
                                 <div class="staff-payroll-total paid"><span>Gjithsej të marra</span><strong>${formatoEuro(person.paidTotal)}</strong></div>
+                                <div class="staff-payroll-total paid"><span>Bonuse gjithsej</span><strong>${formatoEuro(person.bonusTotal)}</strong></div>
                             </div>
                             <div class="staff-payroll-panel" data-payroll-panel="unpaid" ${defaultTab === 'unpaid' ? '' : 'hidden'}>
                                 ${unpaidRows}
